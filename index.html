@@ -169,7 +169,7 @@ function page(id){
   const adm=S.admin?`<button class="dots" type="button" data-adm="${id}" aria-label="Admin">⋯</button>`:"";
   let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1>`;
   if(!acc){
-    const items=it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_video"),T("lk_steps"),T("lk_mail")];
+    const items=it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_steps"),T("lk_mail")];
     h+=`<img class="banner" src="cover_${id}_${lang}.jpg" alt=""><div class="lockbox"><b>${esc(it.sub[lang])}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
   }else{
     h+=`${it.n?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
