@@ -22,7 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 .hero h1{font-size:32px;line-height:1.15;margin:0 0 10px}
 .hero p{color:var(--mute);font-size:17px;margin:0;max-width:640px}
 .pack{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#0f766e,#1e293b);border:1px solid var(--acc);border-radius:14px;padding:16px 18px;margin:18px 0 4px}
-.pack b{font-size:18px}.pack p{margin:2px 0 0;color:#cbd5e1;font-size:14.5px}
+.pack b{font-size:18px}.pack p.hook{font-size:16px;color:var(--ink);margin:4px 0 2px}.pack p.hook b{font-size:inherit}.pack p{margin:2px 0 0;color:#cbd5e1;font-size:14.5px}
 .btn{font:inherit;font-weight:800;font-size:16px;background:var(--acc);color:#0f172a;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.alt{background:none;border:1px solid var(--line);color:var(--ink);font-weight:700}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -40,7 +40,7 @@ h2{font-size:22px;margin:30px 0 4px}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0b1220}
 .card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .card h3{margin:0 0 2px;font-size:16px;line-height:1.3}
-.card p{margin:0;color:var(--mute);font-size:14px}
+.hook{font-weight:800;font-size:15px;line-height:1.3;color:var(--ink);margin:2px 0 4px}.hl{color:var(--acc);font-weight:800}.card p{margin:0;color:var(--mute);font-size:14px}
 .price{margin-top:8px;font-weight:800;color:var(--hot);font-size:15px}
 .tagx{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-bottom:6px}
 .tagx.ok{background:rgba(45,212,191,.15);color:var(--acc)}.tagx.no{background:#334155;color:#cbd5e1}
@@ -117,7 +117,7 @@ const T=k=>(UI[lang][k]!==undefined?UI[lang][k]:(UI.fr[k]||k));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-const S={user:null,admin:false,acces:new Set(),prix:{}};
+const S={user:null,admin:false,acces:new Set(),prix:{},hook:{}};
 
 function fmtUsd(n){const v=(n%1===0)?String(n):n.toFixed(2);return lang==="fr"?v.replace(".",",")+" $":"$"+v}
 function fmtXof(n){return n.toLocaleString(lang==="fr"?"fr-FR":"en-US")+" XOF"}
@@ -126,7 +126,7 @@ function hasAcc(id){return S.admin||S.acces.has("pack")||S.acces.has(id)}
 
 async function loadPrices(){
   if(!sb)return;
-  try{const r=await sb.from("produits").select("id,prix_usd,prix_xof");(r.data||[]).forEach(x=>{S.prix[x.id]={usd:Number(x.prix_usd),xof:Number(x.prix_xof)}})}catch(e){}
+  try{const r=await sb.from("produits").select("id,prix_usd,prix_xof,accroche");(r.data||[]).forEach(x=>{S.prix[x.id]={usd:Number(x.prix_usd),xof:Number(x.prix_xof)};if(x.accroche)S.hook[x.id]=x.accroche})}catch(e){}
 }
 async function loadAccount(){
   S.user=null;S.admin=false;S.acces=new Set();
@@ -146,12 +146,14 @@ function setLang(l){lang=l;try{localStorage.setItem("md_lang",l)}catch(e){}rende
 $("bfr").onclick=()=>setLang("fr");$("ben").onclick=()=>setLang("en");
 $("me").onclick=()=>S.user?openAccount():openLogin();
 
+function hk(id){const h=S.hook[id];return h&&(h[lang]||h.fr)||null}
+function hl(txt,k){let o=esc(txt);String(k||"").split("|").filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");o=o.replace(new RegExp("("+e+")","i"),'<b class="hl">$1</b>')});return o}
 function card(it){
-  const acc=hasAcc(it.id);
+  const acc=hasAcc(it.id);const H=hk(it.id);
   const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">🔒 ${esc(T("locked"))}</span>`;
   const price=(!acc&&S.prix[it.id])?`<div class="price">${esc(priceTxt(it.id))}</div>`:"";
   const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
-  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3><p>${esc(it.sub[lang])}</p>${price}</div></a>`;
+  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3>${H?`<div class="hook">${hl(H.t,H.k)}</div><p>${esc(H.d)}</p>`:`<p>${esc(it.sub[lang])}</p>`}${price}</div></a>`;
 }
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
@@ -159,18 +161,18 @@ function home(){
   CATS.filter(c=>filter==="all"||filter===c.id).forEach(c=>{
     body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${ITEMS.filter(i=>i.cat===c.id).map(card).join("")}</div>`;
   });
-  const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b><p>${esc(T("packD"))}</p><p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
+  const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
   return `<section class="hero"><h1>${esc(T("hero"))}</h1><p>${esc(T("heroSub"))}</p></section>${pack}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
   if(!it)return home();
-  const acc=hasAcc(id);
+  const acc=hasAcc(id);const H=hk(id);
   const adm=S.admin?`<button class="dots" type="button" data-adm="${id}" aria-label="Admin">⋯</button>`:"";
   let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1>`;
   if(!acc){
     const items=it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_steps"),T("lk_mail")];
-    h+=`<img class="banner" src="cover_${id}_${lang}.jpg" alt=""><div class="lockbox"><b>${esc(it.sub[lang])}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
+    h+=`<img class="banner" src="cover_${id}_${lang}.jpg" alt=""><div class="lockbox">${H?`<b class="hook">${hl(H.t,H.k)}</b><p class="sub" style="margin:6px 0 4px">${esc(H.d)}</p><p class="sub">${esc(H.s)}</p>`:`<b>${esc(it.sub[lang])}</b>`}<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
   }else{
     h+=`${it.n?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
   }
