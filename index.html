@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motifs Digital - Formations IA</title>
+<meta name="description" content="Formations vidéo et prompts pour créer avec l'IA, étape par étape.">
+<style>
+:root{--bg:#0f172a;--bg2:#1e293b;--card:#1e293b;--line:#334155;--ink:#f8fafc;--mute:#94a3b8;--acc:#2dd4bf;--hot:#fb923c;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}
+.w{max-width:960px;margin:0 auto;padding:0 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:8px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px}.logo span{color:var(--acc)}
+.hr{display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;font-weight:700;padding:7px 12px;cursor:pointer}
+.lang button.on{background:var(--acc);color:#0f172a}
+.me{font:inherit;font-size:14px;font-weight:700;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{padding:22px 0 8px}
+.hero h1{font-size:32px;line-height:1.15;margin:0 0 10px}
+.hero p{color:var(--mute);font-size:17px;margin:0;max-width:640px}
+.pack{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#0f766e,#1e293b);border:1px solid var(--acc);border-radius:14px;padding:16px 18px;margin:18px 0 4px}
+.pack b{font-size:18px}.pack p{margin:2px 0 0;color:#cbd5e1;font-size:14.5px}
+.btn{font:inherit;font-weight:800;font-size:16px;background:var(--acc);color:#0f172a;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:none;border:1px solid var(--line);color:var(--ink);font-weight:700}
+.btn:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.chips button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chips button.on{border-color:var(--acc);color:var(--acc)}
+h2{font-size:22px;margin:30px 0 4px}
+.cd{color:var(--mute);margin:0 0 14px;font-size:15px}
+.grid{display:grid;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:40px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;cursor:pointer}
+.card:hover{border-color:var(--acc)}
+.im{position:relative}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0b1220}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card h3{margin:0 0 2px;font-size:16px;line-height:1.3}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.price{margin-top:8px;font-weight:800;color:var(--hot);font-size:15px}
+.tagx{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.tagx.ok{background:rgba(45,212,191,.15);color:var(--acc)}.tagx.no{background:#334155;color:#cbd5e1}
+.dots{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,23,42,.85);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.back{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:8px 0;margin-top:8px}
+.lt{font-size:28px;line-height:1.2;margin:10px 0 4px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.lt .dots{position:static;flex:none}
+.banner{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin:10px 0;background:#0b1220}
+video{width:100%;border-radius:14px;background:#000;display:block;margin:10px 0 6px}
+.lockbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.lockbox ul{margin:8px 0 14px;padding-left:20px;color:#cbd5e1}
+.lockbox .price{font-size:20px;margin:0 0 12px}
+.steps{list-style:none;padding:0;margin:14px 0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px}
+.n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#0f172a;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps h4{margin:0 0 4px;font-size:17px}.steps p{margin:0 0 6px;color:#cbd5e1;font-size:15.5px}
+.act{display:inline-block;background:#0f766e;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700}
+.tips{background:var(--card);border-left:4px solid var(--hot);border-radius:10px;padding:12px 18px;margin:16px 0}
+.tips ul{margin:6px 0 0;padding-left:18px}.tips li{margin-bottom:4px;color:#cbd5e1}
+.note{background:#172033;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--mute);font-size:13.5px;margin:18px 0}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.pr .k{font-size:12px;font-weight:800;color:var(--acc);letter-spacing:.06em;margin-bottom:6px}
+.pr p{margin:0 0 10px;color:#e2e8f0;font-size:15.5px;white-space:pre-wrap}
+.pr button{font:inherit;font-weight:700;font-size:14px;background:var(--acc);color:#0f172a;border:0;border-radius:8px;padding:7px 16px;cursor:pointer}
+.pr button.ok{background:#16a34a;color:#fff}
+.det iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block;margin:8px 0}
+.det a.btn{margin:4px 0}
+.sk{color:var(--mute);padding:20px 0}
+#modal[hidden]{display:none}
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){#modal{align-items:center}}
+.bd{position:absolute;inset:0;background:rgba(2,6,23,.75)}
+.box{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:22px 18px 26px}
+@media(min-width:640px){.box{border-radius:16px}}
+.box h3{margin:0 40px 6px 0;font-size:20px}
+.box .sub{color:var(--mute);font-size:14.5px;margin:0 0 14px}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#334155;color:#fff;font-size:16px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt b{display:block;font-size:16px}.opt span{color:var(--mute);font-size:14px}.opt em{display:block;font-style:normal;color:var(--hot);font-weight:800;margin-top:4px}
+.opt.best{border-color:var(--acc)}
+label{display:block;font-size:13.5px;font-weight:700;color:#cbd5e1;margin:10px 0 4px}
+input[type=text],input[type=email],input[type=tel],input[type=url]{width:100%;font:inherit;font-size:16px;background:#0f172a;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px}
+input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{min-height:20px;font-size:14px;margin:10px 0 0;color:var(--mute)}.msg.bad{color:var(--bad)}.msg.good{color:var(--acc)}
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:4px 0;text-decoration:underline}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="w">
+<header>
+<div class="logo">Motifs <span>Digital</span></div>
+<div class="hr"><button class="me" id="me" type="button"></button><div class="lang" role="group" aria-label="Language"><button id="bfr" type="button">FR</button><button id="ben" type="button">EN</button></div></div>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+</div>
+<div id="modal" hidden></div>
+<script>
+const SB_URL="https://zvapjfiocjviiwfjrqnd.supabase.co";
+const SB_KEY="sb_publishable_rAiEhcgKHN6hLdYGRIRznw_Hpw21omj";
+const SITE="https://idrissmotifs.github.io/Motifs-digital-";
+const CATS=[{"id": "video", "t": {"fr": "Vidéo IA", "en": "AI Video"}, "d": {"fr": "Apprends à créer des vidéos avec les outils d'IA.", "en": "Learn to create videos with AI tools."}}, {"id": "social", "t": {"fr": "Réseaux sociaux", "en": "Social media"}, "d": {"fr": "Créer ses comptes et comprendre les règles de monétisation.", "en": "Create your accounts and understand monetization rules."}}, {"id": "prompts", "t": {"fr": "Prompts", "en": "Prompts"}, "d": {"fr": "100 prompts prêts à copier, en 8 familles (en anglais).", "en": "100 ready-to-copy prompts in 8 families."}}, {"id": "image", "t": {"fr": "Images et affiches", "en": "Images and posters"}, "d": {"fr": "Photos pros, affiches et dessins animés avec l'IA.", "en": "Pro photos, posters and cartoons with AI."}}];const ITEMS=[{"id": "flow", "cat": "video", "t": {"fr": "Créer ta première vidéo IA avec Google Flow", "en": "Make your first AI video with Google Flow"}, "sub": {"fr": "Du texte à la vidéo en 8 étapes", "en": "From text to video in 8 steps"}}, {"id": "vidu", "cat": "video", "t": {"fr": "Créer une vidéo IA avec Vidu", "en": "Make an AI video with Vidu"}, "sub": {"fr": "3 modes, un seul bouton Create", "en": "3 modes, one Create button"}}, {"id": "youtube", "cat": "social", "t": {"fr": "Créer une chaîne YouTube et comprendre la monétisation", "en": "Create a YouTube channel and understand monetization"}, "sub": {"fr": "Règles officielles vérifiées le 15 décembre 2026", "en": "Official rules checked on December 15, 2026"}}, {"id": "runway", "cat": "video", "t": {"fr": "Créer une vidéo avec Runway (Gen-4.5)", "en": "Make a video with Runway (Gen-4.5)"}, "sub": {"fr": "Texte ou image vers vidéo", "en": "Text or image to video"}}, {"id": "higgsfield", "cat": "video", "t": {"fr": "Créer avec Higgsfield", "en": "Create with Higgsfield"}, "sub": {"fr": "Une plateforme, plusieurs modèles", "en": "One platform, many models"}}, {"id": "luma", "cat": "video", "t": {"fr": "Créer avec Luma Dream Machine", "en": "Create with Luma Dream Machine"}, "sub": {"fr": "Du brouillon à la haute qualité", "en": "From draft to high quality"}}, {"id": "pika", "cat": "video", "t": {"fr": "Créer une vidéo avec Pika", "en": "Make a video with Pika"}, "sub": {"fr": "Video Studio, étape par étape", "en": "Video Studio, step by step"}}, {"id": "hailuo", "cat": "video", "t": {"fr": "Créer avec Hailuo AI", "en": "Create with Hailuo AI"}, "sub": {"fr": "Hailuo 2.3 en 8 étapes", "en": "Hailuo 2.3 in 8 steps"}}, {"id": "heygen", "cat": "video", "t": {"fr": "Créer un avatar parlant avec HeyGen", "en": "Make a talking avatar with HeyGen"}, "sub": {"fr": "D'un texte à une vidéo avec présentateur", "en": "From a script to a presenter video"}}, {"id": "kling", "cat": "video", "t": {"fr": "Créer avec Kling AI", "en": "Create with Kling AI"}, "sub": {"fr": "Deux points d'entrée à comprendre", "en": "Two entry points to understand"}}, {"id": "gemini", "cat": "video", "t": {"fr": "Créer une vidéo dans Gemini", "en": "Make a video in Gemini"}, "sub": {"fr": "Disponible avec un abonnement", "en": "Available with a subscription"}}, {"id": "dreamina", "cat": "video", "t": {"fr": "Créer une vidéo avec Dreamina", "en": "Make a video with Dreamina"}, "sub": {"fr": "Texte ou image vers vidéo (Seedance)", "en": "Text or image to video (Seedance)"}}, {"id": "pixverse", "cat": "video", "t": {"fr": "Créer une vidéo avec PixVerse", "en": "Make a video with PixVerse"}, "sub": {"fr": "Texte ou image vers vidéo", "en": "Text or image to video"}}, {"id": "canva", "cat": "image", "t": {"fr": "Créer des images avec Canva Magic Media", "en": "Make images with Canva Magic Media"}, "sub": {"fr": "Génération d'images dans Canva", "en": "AI image generation inside Canva"}}, {"id": "firefly", "cat": "image", "t": {"fr": "Créer des images avec Adobe Firefly", "en": "Make images with Adobe Firefly"}, "sub": {"fr": "Générer une image à partir d'un texte", "en": "Generate an image from text"}}, {"id": "leonardo", "cat": "image", "t": {"fr": "Créer des images avec Leonardo", "en": "Make images with Leonardo"}, "sub": {"fr": "Génération et agrandissement", "en": "Generation and upscaling"}}, {"id": "geminiimg", "cat": "image", "t": {"fr": "Créer et retoucher des images avec Gemini", "en": "Create and edit images with Gemini"}, "sub": {"fr": "Génération et édition (Nano Banana)", "en": "Generation and editing (Nano Banana)"}}, {"id": "midjourney", "cat": "image", "t": {"fr": "Créer des images avec Midjourney", "en": "Make images with Midjourney"}, "sub": {"fr": "Outil payant : le guide de départ", "en": "Paid tool: the starter guide"}}, {"id": "posters", "cat": "image", "t": {"fr": "Affiches professionnelles avec l'IA", "en": "Professional posters with AI"}, "sub": {"fr": "Méthode : brief, image, retouche", "en": "Method: brief, image, edit"}}, {"id": "photos", "cat": "image", "t": {"fr": "Photos professionnelles avec l'IA", "en": "Professional photos with AI"}, "sub": {"fr": "Méthode avec Gemini, Firefly ou Leonardo", "en": "Method with Gemini, Firefly or Leonardo"}}, {"id": "cartoons", "cat": "image", "t": {"fr": "Créer un dessin animé avec l'IA", "en": "Create a cartoon with AI"}, "sub": {"fr": "Du personnage à la vidéo", "en": "From character to video"}}, {"id": "tiktok", "cat": "social", "t": {"fr": "Démarrer sur TikTok : compte, profil, monétisation", "en": "Start on TikTok: account, profile, monetization"}, "sub": {"fr": "Ce que confirme l'aide officielle", "en": "What the official help confirms"}}, {"id": "facebook", "cat": "social", "t": {"fr": "Préparer ta page Facebook", "en": "Prepare your Facebook Page"}, "sub": {"fr": "Préparation et sources officielles", "en": "Preparation and official sources"}}, {"id": "prompts1", "cat": "prompts", "t": {"fr": "Trouver des clients", "en": "Finding Clients"}, "sub": {"fr": "Emails de prospection, messages et recommandations qui lancent de vraies conversations.", "en": "Cold emails, outreach and referrals that start real conversations."}, "n": 15, "off": 0}, {"id": "prompts2", "cat": "prompts", "t": {"fr": "Propositions et tarifs", "en": "Proposals & Pricing"}, "sub": {"fr": "Fais tes devis avec confiance et protège ton périmètre et tes tarifs.", "en": "Quote with confidence, protect your scope and your rates."}, "n": 15, "off": 15}, {"id": "prompts3", "cat": "prompts", "t": {"fr": "Communication client", "en": "Client Communication"}, "sub": {"fr": "Des messages clairs et calmes pour chaque étape d'un projet.", "en": "Clear, calm messages for every stage of a project."}, "n": 15, "off": 30}, {"id": "prompts4", "cat": "prompts", "t": {"fr": "Marketing et marque personnelle", "en": "Marketing & Personal Brand"}, "sub": {"fr": "Idées de contenu et textes qui attirent des clients sans budget pub.", "en": "Content ideas and copy that attract clients without ad spend."}, "n": 15, "off": 45}, {"id": "prompts5", "cat": "prompts", "t": {"fr": "Productivité et administratif", "en": "Productivity & Admin"}, "sub": {"fr": "Organise ta semaine, ton argent et tes projets.", "en": "Organize your week, your money and your projects."}, "n": 10, "off": 60}, {"id": "prompts6", "cat": "prompts", "t": {"fr": "Positionnement et compétences", "en": "Positioning & Skills"}, "sub": {"fr": "Choisis ta niche, affine ton offre, démarque-toi.", "en": "Choose your niche, sharpen your offer, stand out."}, "n": 10, "off": 70}, {"id": "prompts7", "cat": "prompts", "t": {"fr": "Croissance et abonnements clients", "en": "Growth & Retainers"}, "sub": {"fr": "Transforme des projets ponctuels en revenus réguliers.", "en": "Turn one-off projects into steady, repeat income."}, "n": 10, "off": 80}, {"id": "prompts8", "cat": "prompts", "t": {"fr": "Situations difficiles", "en": "Tough Situations"}, "sub": {"fr": "Reste professionnel quand les choses se compliquent.", "en": "Stay professional when things get difficult."}, "n": 10, "off": 90}];const UI={"fr": {"hero": "Apprends à créer avec l'IA, étape par étape", "heroSub": "Des vidéos courtes, sans voix, avec des flèches qui montrent où cliquer, et 100 prompts prêts à copier. Chaque leçon vient aussi avec ses étapes écrites.", "all": "Tout", "back": "← Retour", "steps": "Les étapes", "tips": "À retenir", "login": "Se connecter", "locked": "Verrouillé", "unlocked": "Débloqué", "offer": "Profitez de l'offre", "packT": "Toutes les formations", "packD": "Toutes les vidéos et les 100 prompts, un seul paiement.", "optOne": "Cette formation seulement", "optAll": "Toutes les formations", "already": "J'ai déjà acheté l'accès : me connecter", "formT": "Vos informations", "prenom": "Prénom", "nom": "Nom", "email": "Adresse email (valide)", "tel": "Numéro de téléphone", "pay": "Payer maintenant", "formNote": "Utilisez votre vrai nom et un email que vous consultez : l'accès sera lié à cette adresse et un lien de connexion y sera envoyé.", "wait": "Un instant...", "loginT": "Se connecter", "loginD": "Entrez l'email utilisé pour l'achat. Nous vous envoyons un lien de connexion.", "sendLink": "Recevoir mon lien", "linkSent": "Lien envoyé à {e}. Ouvrez-le depuis cet appareil (pensez aux spams).", "already_bought": "Vous avez déjà accès à cette offre. Nous vous envoyons un lien de connexion.", "account": "Mon compte", "adminTag": "Administrateur", "myAcc": "Mes accès", "allAcc": "toutes les formations", "logout": "Se déconnecter", "lk_video": "Vidéo d'environ 1 min 30, sans voix, avec musique", "lk_steps": "Étapes détaillées et conseils", "lk_prompts": "{n} prompts prêts à copier et à adapter", "lk_copy": "Bouton Copier sur chaque prompt", "lk_mail": "Accès avec votre email, sur tous vos appareils", "loading": "Chargement...", "loadErr": "Impossible de charger le contenu. Rechargez la page ou reconnectez-vous.", "illu": "Les vidéos utilisent des illustrations, pas les écrans réels des applications.", "details": "Plus de détails", "open": "Ouvrir le lien", "copy": "Copier", "copied": "Copié", "prompt": "PROMPT", "pnote": "Les prompts sont en anglais : ils marchent dans ChatGPT, Gemini, Claude et d'autres IA. Remplace les [crochets] par tes informations. Demande à l'IA de répondre en français si tu veux.", "notice": "Informations vérifiées en décembre 2026 sur les pages officielles. Les boutons, les prix et les conditions changent : vérifie toujours dans l'application. Ces leçons ne garantissent aucun revenu.", "checking": "Vérification du paiement...", "checkingD": "Ne fermez pas cette page.", "paid": "Paiement confirmé", "paidMail": "Un lien de connexion a été envoyé à {e}. Ouvrez-le pour accéder à vos formations.", "paidOk": "Vos formations sont débloquées.", "failed": "Paiement échoué", "failedD": "Le paiement n'a pas abouti. Vous pouvez réessayer.", "pending": "Paiement en attente", "pendingD": "Nous n'avons pas encore reçu la confirmation. Si vous avez payé, revenez dans quelques minutes et connectez-vous avec votre email.", "admT": "Lien Google Drive", "admD": "Ajoutez une vidéo avec une autre méthode. Elle s'affichera dans « Plus de détails » pour les clients de cette formation.", "admUrl": "Lien (https)", "admBad": "Collez un lien qui commence par https://", "save": "Enregistrer", "remove": "Supprimer", "saved": "Enregistré.", "err_email_invalide": "Adresse email invalide.", "err_nom_invalide": "Entrez votre prénom et votre nom (2 lettres minimum).", "err_telephone_invalide": "Numéro de téléphone invalide (8 à 15 chiffres, avec l'indicatif).", "err_paiement_non_configure": "Le paiement sera bientôt disponible. Réessayez plus tard.", "err_paiement_indisponible": "Le paiement est momentanément indisponible. Réessayez dans un instant.", "err_trop_de_tentatives": "Trop de tentatives. Réessayez dans une heure.", "err_offre_inconnue": "Offre introuvable.", "err_mail": "L'envoi du lien a échoué. Réessayez dans une minute.", "err_generic": "Une erreur est survenue. Réessayez."}, "en": {"hero": "Learn to create with AI, step by step", "heroSub": "Short videos with no voice, with arrows that show where to click, plus 100 ready-to-copy prompts. Every lesson also comes with written steps.", "all": "All", "back": "← Back", "steps": "The steps", "tips": "Key tips", "login": "Log in", "locked": "Locked", "unlocked": "Unlocked", "offer": "Get the offer", "packT": "All courses", "packD": "Every video and the 100 prompts, one payment.", "optOne": "This course only", "optAll": "All courses", "already": "I already bought access: log in", "formT": "Your details", "prenom": "First name", "nom": "Last name", "email": "Email address (valid)", "tel": "Phone number", "pay": "Pay now", "formNote": "Use your real name and an email you check: access is tied to this address and a login link will be sent there.", "wait": "One moment...", "loginT": "Log in", "loginD": "Enter the email used for the purchase. We will send you a login link.", "sendLink": "Get my link", "linkSent": "Link sent to {e}. Open it on this device (check spam).", "already_bought": "You already have access to this offer. We are sending you a login link.", "account": "My account", "adminTag": "Administrator", "myAcc": "My access", "allAcc": "all courses", "logout": "Log out", "lk_video": "About 1 min 30 video, no voice, with music", "lk_steps": "Detailed steps and tips", "lk_prompts": "{n} prompts ready to copy and adapt", "lk_copy": "Copy button on every prompt", "lk_mail": "Access with your email, on all your devices", "loading": "Loading...", "loadErr": "Could not load the content. Reload the page or log in again.", "illu": "Videos use illustrations, not the real screens of the apps.", "details": "More details", "open": "Open the link", "copy": "Copy", "copied": "Copied", "prompt": "PROMPT", "pnote": "Replace the [brackets] with your own information. Works in ChatGPT, Gemini, Claude and other AIs.", "notice": "Information checked in December 2026 on official pages. Buttons, prices and conditions change: always check inside the app. These lessons do not guarantee any income.", "checking": "Checking your payment...", "checkingD": "Please keep this page open.", "paid": "Payment confirmed", "paidMail": "A login link was sent to {e}. Open it to access your courses.", "paidOk": "Your courses are unlocked.", "failed": "Payment failed", "failedD": "The payment did not go through. You can try again.", "pending": "Payment pending", "pendingD": "We have not received the confirmation yet. If you paid, come back in a few minutes and log in with your email.", "admT": "Google Drive link", "admD": "Add a video showing another method. It appears under “More details” for customers of this course.", "admUrl": "Link (https)", "admBad": "Paste a link starting with https://", "save": "Save", "remove": "Remove", "saved": "Saved.", "err_email_invalide": "Invalid email address.", "err_nom_invalide": "Enter your first and last name (2 letters minimum).", "err_telephone_invalide": "Invalid phone number (8 to 15 digits, with country code).", "err_paiement_non_configure": "Payment will be available soon. Please try again later.", "err_paiement_indisponible": "Payment is temporarily unavailable. Try again in a moment.", "err_trop_de_tentatives": "Too many attempts. Try again in an hour.", "err_offre_inconnue": "Offer not found.", "err_mail": "Sending the link failed. Try again in a minute.", "err_generic": "Something went wrong. Please try again."}};
+let lang="fr";
+try{const s=localStorage.getItem("md_lang");if(s==="fr"||s==="en")lang=s;else if((navigator.language||"").toLowerCase().indexOf("en")===0)lang="en"}catch(e){}
+let filter="all";
+const $=id=>document.getElementById(id);
+const T=k=>(UI[lang][k]!==undefined?UI[lang][k]:(UI.fr[k]||k));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const S={user:null,admin:false,acces:new Set(),prix:{}};
+
+function fmtUsd(n){const v=(n%1===0)?String(n):n.toFixed(2);return lang==="fr"?v.replace(".",",")+" $":"$"+v}
+function fmtXof(n){return n.toLocaleString(lang==="fr"?"fr-FR":"en-US")+" XOF"}
+function priceTxt(id){const p=S.prix[id];return p?fmtUsd(p.usd)+" · "+fmtXof(p.xof):""}
+function hasAcc(id){return S.admin||S.acces.has("pack")||S.acces.has(id)}
+
+async function loadPrices(){
+  if(!sb)return;
+  try{const r=await sb.from("produits").select("id,prix_usd,prix_xof");(r.data||[]).forEach(x=>{S.prix[x.id]={usd:Number(x.prix_usd),xof:Number(x.prix_xof)}})}catch(e){}
+}
+async function loadAccount(){
+  S.user=null;S.admin=false;S.acces=new Set();
+  if(!sb)return;
+  try{
+    const g=await sb.auth.getSession();
+    S.user=(g.data&&g.data.session)?g.data.session.user:null;
+    if(S.user){
+      const [a,ad]=await Promise.all([sb.from("acces").select("produit_id"),sb.rpc("est_admin")]);
+      if(a.data)S.acces=new Set(a.data.map(x=>x.produit_id));
+      S.admin=ad.data===true;
+    }
+  }catch(e){}
+}
+
+function setLang(l){lang=l;try{localStorage.setItem("md_lang",l)}catch(e){}render()}
+$("bfr").onclick=()=>setLang("fr");$("ben").onclick=()=>setLang("en");
+$("me").onclick=()=>S.user?openAccount():openLogin();
+
+function card(it){
+  const acc=hasAcc(it.id);
+  const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">🔒 ${esc(T("locked"))}</span>`;
+  const price=(!acc&&S.prix[it.id])?`<div class="price">${esc(priceTxt(it.id))}</div>`:"";
+  const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
+  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3><p>${esc(it.sub[lang])}</p>${price}</div></a>`;
+}
+function home(){
+  const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
+  let body="";
+  CATS.filter(c=>filter==="all"||filter===c.id).forEach(c=>{
+    body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${ITEMS.filter(i=>i.cat===c.id).map(card).join("")}</div>`;
+  });
+  const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b><p>${esc(T("packD"))}</p><p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p>${esc(T("heroSub"))}</p></section>${pack}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
+}
+function page(id){
+  const it=ITEMS.find(i=>i.id===id);
+  if(!it)return home();
+  const acc=hasAcc(id);
+  const adm=S.admin?`<button class="dots" type="button" data-adm="${id}" aria-label="Admin">⋯</button>`:"";
+  let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1>`;
+  if(!acc){
+    const items=it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_video"),T("lk_steps"),T("lk_mail")];
+    h+=`<img class="banner" src="cover_${id}_${lang}.jpg" alt=""><div class="lockbox"><b>${esc(it.sub[lang])}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
+  }else{
+    h+=`${it.n?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
+  }
+  return h+`<div class="note">${esc(T("notice"))}</div>`;
+}
+function stepsHtml(d){
+  const steps=(d.steps||[]).map((s,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(s.t[lang])}</h4><p>${esc(s.b[lang])}</p>${s.a?`<span class="act">${esc(s.a[lang])}</span>`:""}</div></li>`).join("");
+  const tips=((d.tips&&d.tips[lang])||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  return `<div class="note">${esc(T("illu"))}</div><h2>${esc(T("steps"))}</h2><ol class="steps">${steps}</ol><div class="tips"><b>${esc(T("tips"))}</b><ul>${tips}</ul></div>`;
+}
+function promptsHtml(it,d){
+  return `<div class="note">${esc(T("pnote"))}</div>`+(d.pr||[]).map((p,i)=>`<div class="pr"><div class="k">${esc(T("prompt"))} ${it.off+i+1}</div><p>${esc(p)}</p><button type="button" data-i="${i}">${esc(T("copy"))}</button></div>`).join("");
+}
+function detailsHtml(u){
+  if(!/^https:\/\//i.test(u))return "";
+  const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([\w-]+)/);
+  const fr=m?`<iframe src="https://drive.google.com/file/d/${m[1]}/preview" allow="autoplay;fullscreen" allowfullscreen loading="lazy"></iframe>`:"";
+  return `<h2>${esc(T("details"))}</h2>${fr}<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(T("open"))}</a>`;
+}
+async function loadContent(it){
+  const id=it.id,here=()=>location.hash==="#/c/"+id;
+  if(!sb)return;
+  try{
+    const f=await sb.storage.from("formations").download(id+".json");
+    if(f.error||!f.data)throw new Error("dl");
+    const d=JSON.parse(await f.data.text());
+    if(!here())return;
+    const box=$("cnt");if(!box)return;
+    box.className="";box.innerHTML=it.n?promptsHtml(it,d):stepsHtml(d);
+    box.querySelectorAll(".pr button").forEach(b=>b.onclick=()=>copyPrompt(b,d.pr[+b.dataset.i]));
+  }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
+  if(!it.n){
+    try{
+      const u=await sb.storage.from("formations").createSignedUrl(id+"_"+lang+".mp4",7200);
+      const v=$("vid");
+      if(u.data&&u.data.signedUrl&&v&&here())v.innerHTML=`<video controls playsinline preload="metadata" poster="cover_${id}_${lang}.jpg" src="${esc(u.data.signedUrl)}"></video>`;
+    }catch(e){}
+  }
+  try{
+    const l=await sb.from("liens").select("url").eq("produit_id",id).maybeSingle();
+    const d=$("det");
+    if(l.data&&l.data.url&&d&&here())d.innerHTML=detailsHtml(l.data.url);
+  }catch(e){}
+}
+function copyPrompt(b,txt){
+  const done=()=>{b.textContent=T("copied");b.classList.add("ok");setTimeout(()=>{b.textContent=T("copy");b.classList.remove("ok")},1500)};
+  const fb=()=>{const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);done()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fb)}else{fb()}
+}
+
+/* ---------- fenetres ---------- */
+function modal(h){$("modal").innerHTML=`<div class="bd" data-close="1"></div><div class="box" role="dialog" aria-modal="true">${h}<button class="x" type="button" data-close="1" aria-label="Close">✕</button></div>`;$("modal").hidden=false}
+function closeModal(){$("modal").hidden=true;$("modal").innerHTML=""}
+function setMsg(t,cls){const m=$("fmsg");if(m){m.textContent=t||"";m.className="msg "+(cls||"")}}
+function titleOf(id){if(id==="pack")return T("packT");const it=ITEMS.find(i=>i.id===id);return it?it.t[lang]:id}
+
+function openOffer(id){
+  if(id==="pack"||!S.prix[id]){openForm(id);return}
+  modal(`<h3>${esc(T("offer"))}</h3><p class="sub">${esc(titleOf(id))}</p>
+  <button class="opt" type="button" data-form="${id}"><b>${esc(T("optOne"))}</b><span>${esc(titleOf(id))}</span><em>${esc(priceTxt(id))}</em></button>
+  ${S.prix.pack?`<button class="opt best" type="button" data-form="pack"><b>${esc(T("optAll"))}</b><span>${esc(T("packD"))}</span><em>${esc(priceTxt("pack"))}</em></button>`:""}
+  <hr class="sep"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button>`);
+}
+function openForm(pid){
+  const em=S.user?esc(S.user.email):"";
+  modal(`<h3>${esc(T("formT"))}</h3><p class="sub">${esc(titleOf(pid))} · <b style="color:#fb923c">${esc(priceTxt(pid))}</b></p>
+  <form id="pf" data-pid="${esc(pid)}" novalidate>
+   <div class="two"><div><label for="f_prenom">${esc(T("prenom"))}</label><input id="f_prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" required></div>
+   <div><label for="f_nom">${esc(T("nom"))}</label><input id="f_nom" name="nom" type="text" autocomplete="family-name" maxlength="60" required></div></div>
+   <label for="f_email">${esc(T("email"))}</label><input id="f_email" name="email" type="email" autocomplete="email" maxlength="254" value="${em}" required>
+   <label for="f_tel">${esc(T("tel"))}</label><input id="f_tel" name="tel" type="tel" autocomplete="tel" placeholder="+226 70 00 00 00" maxlength="20" required>
+   <p class="sub" style="margin-top:10px">${esc(T("formNote"))}</p>
+   <div class="row"><button class="btn" id="pay" type="submit">${esc(T("pay"))}</button></div><div class="msg" id="fmsg"></div></form>
+  <hr class="sep"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button>`);
+  $("pf").onsubmit=submitForm;
+}
+async function submitForm(e){
+  e.preventDefault();
+  const f=e.target,pid=f.dataset.pid;
+  const body={produit_id:pid,prenom:f.prenom.value.trim(),nom:f.nom.value.trim(),email:f.email.value.trim(),telephone:f.tel.value.trim()};
+  if(body.prenom.length<2||body.nom.length<2)return setMsg(T("err_nom_invalide"),"bad");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email))return setMsg(T("err_email_invalide"),"bad");
+  if(!/^\+?\d{8,15}$/.test(body.telephone.replace(/[\s.\-()]/g,"")))return setMsg(T("err_telephone_invalide"),"bad");
+  const btn=$("pay");btn.disabled=true;setMsg(T("wait"));
+  try{
+    const r=await fetch(SB_URL+"/functions/v1/paiement/commander",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(j.checkout_url&&/^https:\/\//.test(j.checkout_url)){location.href=j.checkout_url;return}
+    if(j.deja_achete){setMsg(T("already_bought"),"good");await sendLink(body.email,true);btn.disabled=false;return}
+    setMsg(T("err_"+j.erreur)!=="err_"+j.erreur?T("err_"+j.erreur):T("err_generic"),"bad");
+  }catch(x){setMsg(T("err_generic"),"bad")}
+  btn.disabled=false;
+}
+async function sendLink(email,quiet){
+  if(!sb)return false;
+  try{
+    const r=await sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:SITE+"/",shouldCreateUser:true}});
+    if(r.error){if(!quiet)setMsg(T("err_mail"),"bad");return false}
+    if(!quiet)setMsg(T("linkSent").replace("{e}",email),"good");
+    return true;
+  }catch(e){if(!quiet)setMsg(T("err_mail"),"bad");return false}
+}
+function openLogin(){
+  modal(`<h3>${esc(T("loginT"))}</h3><p class="sub">${esc(T("loginD"))}</p>
+  <form id="lf" novalidate><label for="l_email">${esc(T("email"))}</label><input id="l_email" type="email" autocomplete="email" maxlength="254" required>
+  <div class="row"><button class="btn" id="lbtn" type="submit">${esc(T("sendLink"))}</button></div><div class="msg" id="fmsg"></div></form>`);
+  $("lf").onsubmit=async e=>{
+    e.preventDefault();const em=$("l_email").value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return setMsg(T("err_email_invalide"),"bad");
+    $("lbtn").disabled=true;setMsg(T("wait"));await sendLink(em);$("lbtn").disabled=false;
+  };
+}
+function openAccount(){
+  const n=S.acces.has("pack")?T("allAcc"):String(S.acces.size);
+  modal(`<h3>${esc(T("account"))}</h3><p class="sub">${esc(S.user.email)}${S.admin?" · "+esc(T("adminTag")):""}</p><p>${esc(T("myAcc"))} : <b>${esc(n)}</b></p><div class="row"><button class="btn alt" id="out" type="button">${esc(T("logout"))}</button></div>`);
+  $("out").onclick=async()=>{await sb.auth.signOut();closeModal();await loadAccount();render()};
+}
+async function openAdm(id){
+  let cur="";
+  try{const l=await sb.from("liens").select("url").eq("produit_id",id).maybeSingle();if(l.data)cur=l.data.url||""}catch(e){}
+  modal(`<h3>${esc(T("admT"))}</h3><p class="sub">${esc(titleOf(id))}</p><p class="sub">${esc(T("admD"))}</p>
+  <form id="af" novalidate><label for="a_url">${esc(T("admUrl"))}</label><input id="a_url" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." value="${esc(cur)}">
+  <div class="row"><button class="btn" id="asave" type="submit">${esc(T("save"))}</button>${cur?`<button class="btn alt" id="adel" type="button">${esc(T("remove"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>`);
+  $("af").onsubmit=async e=>{
+    e.preventDefault();const u=$("a_url").value.trim();
+    if(!/^https:\/\//i.test(u)||u.length>500)return setMsg(T("admBad"),"bad");
+    const r=await sb.from("liens").upsert({produit_id:id,url:u,modifie_par:S.user.email,modifie_le:new Date().toISOString()});
+    if(r.error)return setMsg(T("err_generic"),"bad");
+    setMsg(T("saved"),"good");render();
+  };
+  const d=$("adel");
+  if(d)d.onclick=async()=>{const r=await sb.from("liens").delete().eq("produit_id",id);if(r.error)return setMsg(T("err_generic"),"bad");setMsg(T("saved"),"good");closeModal();render()};
+}
+
+/* ---------- retour de paiement ---------- */
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function handleReturn(){
+  let id="";try{id=new URLSearchParams(location.search).get("commande")||""}catch(e){}
+  if(!UUID.test(id))return;
+  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+  modal(`<h3>${esc(T("checking"))}</h3><p class="sub">${esc(T("checkingD"))}</p><div class="msg" id="fmsg"></div>`);
+  for(let i=0;i<15;i++){
+    let j={};
+    try{const r=await fetch(SB_URL+"/functions/v1/paiement/verifier",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});j=await r.json()}catch(e){}
+    if(j.statut==="paye"){
+      let sent=false;
+      if(!S.user||String(S.user.email).toLowerCase()!==String(j.email).toLowerCase())sent=await sendLink(j.email,true);
+      await loadAccount();render();
+      modal(`<h3>✅ ${esc(T("paid"))}</h3><p class="sub">${esc(sent?T("paidMail").replace("{e}",j.email):T("paidOk"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
+      return;
+    }
+    if(j.statut==="echoue"){modal(`<h3>${esc(T("failed"))}</h3><p class="sub">${esc(T("failedD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);return}
+    await sleep(4000);
+  }
+  modal(`<h3>${esc(T("pending"))}</h3><p class="sub">${esc(T("pendingD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
+}
+
+/* ---------- affichage ---------- */
+function render(keep){
+  document.documentElement.lang=lang;
+  $("bfr").classList.toggle("on",lang==="fr");$("ben").classList.toggle("on",lang==="en");
+  $("me").textContent=S.user?"👤 "+S.user.email:T("login");
+  const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
+  $("app").innerHTML=m?page(m[1]):home();
+  if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
+  $("foot").textContent="© Motifs Digital";
+  if(!keep)window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const t=e.target;if(!t.closest)return;
+  const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
+  const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
+  const f=t.closest("[data-form]");if(f){openForm(f.dataset.form);return}
+  const l=t.closest("[data-login]");if(l){openLogin();return}
+  const c=t.closest("[data-close]");if(c){closeModal();return}
+  const ch=t.closest(".chips button");if(ch){filter=ch.dataset.f;render()}
+});
+window.addEventListener("hashchange",render);
+(async()=>{
+  render();
+  await Promise.all([loadPrices(),loadAccount()]);
+  render();
+  if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
+  handleReturn();
+})();
+</script>
+</body>
+</html>
