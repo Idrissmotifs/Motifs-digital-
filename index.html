@@ -337,8 +337,8 @@ async function openAdm(id){
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /* ---------- publicite ---------- */
 const PUI={fr:{
-adT:"Publicité Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
-pt:"Faire de la publicité",pd:"Choisis une offre, indique ton lien et ton pays, puis paie. Ta campagne est lancée après vérification.",
+adT:"Booster Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
+pt:"Booster ta page",pd:"Choisis une offre, indique ton lien et ton pays, puis paie. Ta campagne est lancée après vérification.",
 days:"jours",choose:"Choisir",back:"← Retour",
 note:"Important : nous ne vendons ni faux abonnés, ni fausses vues, et nous ne promettons aucun résultat chiffré. Le budget indiqué sert à diffuser ta publicité auprès de vraies personnes ; les résultats dépendent de ton contenu et de ton audience. Nous ne te demandons jamais ton mot de passe Facebook ou Instagram.",
 fT:"Ta campagne",lien:"Lien de la publication, du profil ou du site",lienPh:"https://",pays:"Pays à cibler",paysPh:"Ex. : Burkina Faso",aud:"Audience souhaitée (âge, centres d'intérêt)",obj:"Objectif (facultatif)",
@@ -353,8 +353,8 @@ admO:"Commandes",admF:"Offres et prix",meta:"ID campagne Meta",notes:"Notes",sav
 denied:"Accès réservé à l'administrateur.",loading:"Chargement…",
 S:{attente_paiement:"En attente de paiement",paiement_echoue:"Paiement échoué",paiement_confirme:"Paiement confirmé",traitement:"En traitement",autorisation_manquante:"Autorisation manquante",campagne_creation:"Création de la campagne",en_examen:"En examen par la plateforme",active:"Active",en_pause:"En pause",terminee:"Terminée",echec:"Échec",revue_manuelle:"Paiement confirmé, en vérification",remboursement_demande:"Remboursement demandé",rembourse:"Remboursé"}},
 en:{
-adT:"Facebook and Instagram ads",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
-pt:"Run an ad",pd:"Pick an offer, give your link and country, then pay. Your campaign starts after review.",
+adT:"Boost Facebook and Instagram",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
+pt:"Boost your page",pd:"Pick an offer, give your link and country, then pay. Your campaign starts after review.",
 days:"days",choose:"Choose",back:"← Back",
 note:"Important: we do not sell fake followers or fake views, and we promise no specific results. The budget shown is used to show your ad to real people; results depend on your content and audience. We never ask for your Facebook or Instagram password.",
 fT:"Your campaign",lien:"Link to the post, profile or website",lienPh:"https://",pays:"Country to target",paysPh:"E.g. Burkina Faso",aud:"Desired audience (age, interests)",obj:"Goal (optional)",
@@ -390,8 +390,7 @@ async function pubOffers(el){
   const d=await loadPub();
   const sv=d.services.filter(s=>s.actif);
   el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("pt"))}</h2><p class="cd">${esc(P("pd"))}</p>`+
-   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join("")}</div>`).join("")+
-   `<div class="note">${esc(P("note"))}</div>`;
+   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join("")}</div>`).join(""); 
 }
 function openPubForm(fid){
   const f=(PUB&&PUB.forfaits.find(x=>x.id===fid));if(!f)return;
@@ -466,7 +465,7 @@ async function pubSuivi(el,id){
    <p class="sub">${esc(P("link"))} : <span style="word-break:break-all">${esc(c.lien)}</span><br>${esc(P("target"))} : ${esc(c.pays)} · ${esc(P("dur"))} : ${c.duree_jours} ${esc(P("days"))}<br>${esc(P("budget"))} : ${esc(fmtUsd(Number(c.budget_media_usd)))}<br>${esc(P("created"))} ${esc(fdate(c.cree_le))}${c.paye_le?" · "+esc(P("paidOn"))+" "+esc(fdate(c.paye_le)):""}</p>
    ${st.length?`<p class="sub"><b>${esc(P("stats"))}</b><br>${st.map(([k,v])=>esc(k)+" : "+esc(v)).join("<br>")}</p>`:""}
    <p class="sub"><b>${esc(P("hist"))}</b><br>${(j.evenements||[]).map(x=>esc(fdate(x.cree_le))+" — "+esc(PS(x.statut))).join("<br>")}</p>
-   <div class="row"><button class="btn alt" type="button" onclick="render(true)">${esc(P("refresh"))}</button></div></div><div class="note">${esc(P("note"))}</div>`;
+   <div class="row"><button class="btn alt" type="button" onclick="render(true)">${esc(P("refresh"))}</button></div></div>`;
 }
 async function pubAdmin(el){
   if(!S.admin){el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><p class="sub">${esc(P("denied"))}</p>`;return}
@@ -557,10 +556,7 @@ function downloadLogo(kind){
   img.onload=()=>{const c=document.createElement("canvas");c.width=(full?520:128)*sc;c.height=128*sc;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(b)saveBlob(b,full?"motifs-digital-logo.png":"motifs-digital-icone.png")},"image/png")};
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
-function footHtml(){
-  const f=lang==="fr";
-  return `© Motifs Digital<div class="dl">${installBtn()}<button type="button" data-dl="png">${f?"Logo PNG":"Logo PNG"}</button><button type="button" data-dl="svg">${f?"Logo SVG":"Logo SVG"}</button><button type="button" data-dl="icon">${f?"Icône PNG":"Icon PNG"}</button></div>`;
-}
+function footHtml(){return "© Motifs Digital"}
 
 /* ---------- installation (application) ---------- */
 let DEFER=null;
