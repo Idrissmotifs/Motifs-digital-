@@ -28,7 +28,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 .btn{font:inherit;font-weight:800;font-size:16px;background:var(--acc);color:#0f172a;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.alt{background:none;border:1px solid var(--line);color:var(--ink);font-weight:700}
 .btn:disabled{opacity:.6;cursor:wait}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.srch{width:100%;box-sizing:border-box;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0 4px}.srch:focus{outline:none;border-color:var(--acc)}\n.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
 .chips button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;cursor:pointer}
 .chips button.on{border-color:var(--acc);color:var(--acc)}
 h2{font-size:22px;margin:30px 0 4px}
@@ -157,14 +157,29 @@ function card(it){
   const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
   return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3><p>${esc(it.sub[lang])}</p>${price}</div></a>`;
 }
+let Q="";
+const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function matchQ(it){
+  if(!Q)return true;
+  const hay=norm([it.id,it.t.fr,it.t.en,it.sub.fr,it.sub.en].join(" "));
+  return norm(Q).split(/\s+/).filter(Boolean).every(w=>hay.indexOf(w)>=0);
+}
+function catalogHtml(){
+  let body="";
+  const mine=S.admin?[]:ITEMS.filter(i=>hasAcc(i.id)&&matchQ(i));
+  if(mine.length)body+=`<h2>${esc(P("myForm"))}</h2><p class="cd">${esc(P("myFormD"))}</p><div class="grid">${mine.map(card).join("")}</div>`;
+  const own=new Set(mine.map(i=>i.id));
+  CATS.filter(c=>filter==="all"||filter===c.id).forEach(c=>{
+    const list=ITEMS.filter(i=>i.cat===c.id&&matchQ(i)&&!own.has(i.id));
+    if(!list.length)return;
+    body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${list.map(card).join("")}</div>`;
+  });
+  return body||`<p class="sub" style="margin:24px 0">${esc(P("noRes"))}</p>`;
+}
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
-  let body="";
-  CATS.filter(c=>filter==="all"||filter===c.id).forEach(c=>{
-    body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${ITEMS.filter(i=>i.cat===c.id).map(card).join("")}</div>`;
-  });
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section>${pack}${adBanner()}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
@@ -337,7 +352,7 @@ async function openAdm(id){
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /* ---------- publicite ---------- */
 const PUI={fr:{
-adT:"Booster Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
+search:"Rechercher une formation ou un prompt",noRes:"Aucun résultat. Essaie un autre mot.",myForm:"Mes formations",myFormD:"Tes formations débloquées.",adT:"Booster Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
 pt:"Booster ta page",pd:"Choisis une offre, indique ton lien et ton pays, puis paie. Ta campagne est lancée après vérification.",
 days:"jours",choose:"Choisir",back:"← Retour",
 note:"Important : nous ne vendons ni faux abonnés, ni fausses vues, et nous ne promettons aucun résultat chiffré. Le budget indiqué sert à diffuser ta publicité auprès de vraies personnes ; les résultats dépendent de ton contenu et de ton audience. Nous ne te demandons jamais ton mot de passe Facebook ou Instagram.",
@@ -353,7 +368,7 @@ admO:"Commandes",admF:"Offres et prix",meta:"ID campagne Meta",notes:"Notes",sav
 denied:"Accès réservé à l'administrateur.",loading:"Chargement…",
 S:{attente_paiement:"En attente de paiement",paiement_echoue:"Paiement échoué",paiement_confirme:"Paiement confirmé",traitement:"En traitement",autorisation_manquante:"Autorisation manquante",campagne_creation:"Création de la campagne",en_examen:"En examen par la plateforme",active:"Active",en_pause:"En pause",terminee:"Terminée",echec:"Échec",revue_manuelle:"Paiement confirmé, en vérification",remboursement_demande:"Remboursement demandé",rembourse:"Remboursé"}},
 en:{
-adT:"Boost Facebook and Instagram",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
+search:"Search a course or a prompt",noRes:"No results. Try another word.",myForm:"My courses",myFormD:"Your unlocked courses.",adT:"Boost Facebook and Instagram",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
 pt:"Boost your page",pd:"Pick an offer, give your link and country, then pay. Your campaign starts after review.",
 days:"days",choose:"Choose",back:"← Back",
 note:"Important: we do not sell fake followers or fake views, and we promise no specific results. The budget shown is used to show your ad to real people; results depend on your content and audience. We never ask for your Facebook or Instagram password.",
@@ -616,6 +631,7 @@ document.addEventListener("click",e=>{
   const c=t.closest("[data-close]");if(c){closeModal();return}
   const ch=t.closest(".chips button");if(ch){filter=ch.dataset.f;render()}
 });
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="q"){Q=e.target.value.trim();const c=$("cat");if(c)c.innerHTML=catalogHtml()}});
 window.addEventListener("hashchange",render);
 (async()=>{
   render();
