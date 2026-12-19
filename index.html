@@ -153,7 +153,7 @@ function card(it){
   const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">🔒 ${esc(T("locked"))}</span>`;
   const price=(!acc&&S.prix[it.id])?`<div class="price">${esc(priceTxt(it.id))}</div>`:"";
   const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
-  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3>${H?`<div class="hook">${hl(H.t,H.k)}</div><p>${esc(H.d)}</p>`:`<p>${esc(it.sub[lang])}</p>`}${price}</div></a>`;
+  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="cover_${it.id}_${lang}.jpg" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3><p>${esc(it.sub[lang])}</p>${price}</div></a>`;
 }
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
