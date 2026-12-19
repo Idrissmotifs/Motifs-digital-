@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f766e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23lg%29%22%2F%3E%3Cpath%20d%3D%22M14%2047V21l18%2018%2018-18v26%22%20fill%3D%22none%22%20stroke%3D%22%232dd4bf%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2211%22%20r%3D%224%22%20fill%3D%22%23fb923c%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Motifs Digital">
 <title>Motifs Digital - Formations IA</title>
 <meta name="description" content="Formations vidéo et prompts pour créer avec l'IA, étape par étape.">
 <style>
@@ -163,7 +164,7 @@ function home(){
     body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${ITEMS.filter(i=>i.cat===c.id).map(card).join("")}</div>`;
   });
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1></section>${pack}${adBanner()}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section>${pack}${adBanner()}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
@@ -558,7 +559,41 @@ function downloadLogo(kind){
 }
 function footHtml(){
   const f=lang==="fr";
-  return `© Motifs Digital<div class="dl"><button type="button" data-dl="png">${f?"Logo PNG":"Logo PNG"}</button><button type="button" data-dl="svg">${f?"Logo SVG":"Logo SVG"}</button><button type="button" data-dl="icon">${f?"Icône PNG":"Icon PNG"}</button></div>`;
+  return `© Motifs Digital<div class="dl">${installBtn()}<button type="button" data-dl="png">${f?"Logo PNG":"Logo PNG"}</button><button type="button" data-dl="svg">${f?"Logo SVG":"Logo SVG"}</button><button type="button" data-dl="icon">${f?"Icône PNG":"Icon PNG"}</button></div>`;
+}
+
+/* ---------- installation (application) ---------- */
+let DEFER=null;
+const isStandalone=()=>{try{return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFER=e});
+window.addEventListener("appinstalled",()=>{DEFER=null;render(true)});
+function iconPng(size,cb){
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,0,0,size,size);cb(c.toDataURL("image/png"))};
+  img.onerror=()=>cb(null);
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoSvg(false));
+}
+function setupApp(){
+  try{
+    iconPng(192,a=>iconPng(512,b=>{
+      if(!a||!b)return;
+      const m={name:"Motifs Digital",short_name:"Motifs",description:"Formations IA",start_url:SITE+"/",scope:SITE+"/",display:"standalone",orientation:"portrait",background_color:"#0f172a",theme_color:"#0f172a",icons:[{src:a,sizes:"192x192",type:"image/png",purpose:"any"},{src:b,sizes:"512x512",type:"image/png",purpose:"any"}]};
+      const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l);
+      const t=document.createElement("link");t.rel="apple-touch-icon";t.href=b;document.head.appendChild(t);
+    }));
+  }catch(e){}
+}
+function installBtn(){
+  if(isStandalone())return "";
+  return `<button class="btn alt inst" type="button" data-install="1">📲 ${lang==="fr"?"Installer l'application":"Install the app"}</button>`;
+}
+async function doInstall(){
+  if(DEFER){try{DEFER.prompt();await DEFER.userChoice}catch(e){}DEFER=null;render(true);return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const fr=lang==="fr";
+  const steps=ios?(fr?["Touche le bouton Partager (le carré avec la flèche) dans Safari.","Fais défiler et touche « Sur l'écran d'accueil ».","Touche « Ajouter »."]:["Tap the Share button (square with an arrow) in Safari.","Scroll and tap “Add to Home Screen”.","Tap “Add”."])
+   :(fr?["Ouvre le site dans Chrome.","Touche le menu ⋮ en haut à droite.","Touche « Installer l'application » ou « Ajouter à l'écran d'accueil »."]:["Open the site in Chrome.","Tap the ⋮ menu at the top right.","Tap “Install app” or “Add to Home screen”."]);
+  modal(`<h3>📲 ${fr?"Installer l'application":"Install the app"}</h3><p class="sub">${fr?"Le site s'ouvrira en plein écran, avec son icône sur ton écran d'accueil.":"The site will open full screen, with its icon on your home screen."}</p><ol style="padding-left:20px;color:#cbd5e1">${steps.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
 }
 
 /* ---------- affichage ---------- */
@@ -577,6 +612,7 @@ document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
+  const ib=t.closest("[data-install]");if(ib){doInstall();return}
   const dl=t.closest("[data-dl]");if(dl){downloadLogo(dl.dataset.dl);return}
   const pb=t.closest("[data-pub]");if(pb){e.preventDefault();openPubForm(pb.dataset.pub);return}
   const f=t.closest("[data-form]");if(f){openForm(f.dataset.form);return}
@@ -591,6 +627,7 @@ window.addEventListener("hashchange",render);
   render();
   if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
   handleReturn();
+  setupApp();
 })();
 </script>
 </body>
