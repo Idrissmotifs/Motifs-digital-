@@ -162,7 +162,7 @@ function home(){
     body+=`<h2>${esc(c.t[lang])}</h2><p class="cd">${esc(c.d[lang])}</p><div class="grid">${ITEMS.filter(i=>i.cat===c.id).map(card).join("")}</div>`;
   });
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#fb923c">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1></section>${pack}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1></section>${pack}${adBanner()}<div class="chips">${chips}</div>${body}<div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
@@ -333,8 +333,194 @@ async function openAdm(id){
 
 /* ---------- retour de paiement ---------- */
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/* ---------- publicite ---------- */
+const PUI={fr:{
+adT:"Publicité Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
+pt:"Faire de la publicité",pd:"Choisis une offre, indique ton lien et ton pays, puis paie. Ta campagne est lancée après vérification.",
+days:"jours",choose:"Choisir",back:"← Retour",
+note:"Important : nous ne vendons ni faux abonnés, ni fausses vues, et nous ne promettons aucun résultat chiffré. Le budget indiqué sert à diffuser ta publicité auprès de vraies personnes ; les résultats dépendent de ton contenu et de ton audience. Nous ne te demandons jamais ton mot de passe Facebook ou Instagram.",
+fT:"Ta campagne",lien:"Lien de la publication, du profil ou du site",lienPh:"https://",pays:"Pays à cibler",paysPh:"Ex. : Burkina Faso",aud:"Audience souhaitée (âge, centres d'intérêt)",obj:"Objectif (facultatif)",
+ok:"Je confirme que ce contenu m'appartient ou que j'ai le droit de le promouvoir, qu'il respecte les règles de Facebook et Instagram, et que je comprends qu'aucun résultat n'est garanti.",
+send:"Payer et lancer",
+e_lien_invalide:"Ce lien n'est pas valide pour cette offre (Facebook, Instagram ou site en https).",e_pays_invalide:"Indique le pays à cibler.",e_accord_requis:"Coche la case de confirmation.",e_offre_inconnue:"Cette offre n'est plus disponible.",e_trop_de_tentatives:"Trop de tentatives. Réessaie plus tard.",
+none:"Aucune campagne pour le moment.",noneLogin:"Connecte-toi pour retrouver toutes tes campagnes.",st:"Statut",hist:"Historique",paidOn:"Payé le",created:"Créée le",target:"Pays",dur:"Durée",budget:"Budget publicitaire",link:"Lien",
+refresh:"Actualiser",stats:"Résultats",
+manual:"Paiement reçu. Ta campagne est en cours de vérification avant son lancement. Tu peux suivre son statut sur cette page.",
+paidT:"Paiement reçu",paidD:"Ta commande est enregistrée. Suis son avancement dans « Mes campagnes ».",track:"Suivre ma campagne",
+admO:"Commandes",admF:"Offres et prix",meta:"ID campagne Meta",notes:"Notes",save:"Enregistrer",usd:"Prix $",xof:"Prix XOF",bud:"Budget pub $",act:"Actif",fees:"Frais",
+denied:"Accès réservé à l'administrateur.",loading:"Chargement…",
+S:{attente_paiement:"En attente de paiement",paiement_echoue:"Paiement échoué",paiement_confirme:"Paiement confirmé",traitement:"En traitement",autorisation_manquante:"Autorisation manquante",campagne_creation:"Création de la campagne",en_examen:"En examen par la plateforme",active:"Active",en_pause:"En pause",terminee:"Terminée",echec:"Échec",revue_manuelle:"Paiement confirmé, en vérification",remboursement_demande:"Remboursement demandé",rembourse:"Remboursé"}},
+en:{
+adT:"Facebook and Instagram ads",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
+pt:"Run an ad",pd:"Pick an offer, give your link and country, then pay. Your campaign starts after review.",
+days:"days",choose:"Choose",back:"← Back",
+note:"Important: we do not sell fake followers or fake views, and we promise no specific results. The budget shown is used to show your ad to real people; results depend on your content and audience. We never ask for your Facebook or Instagram password.",
+fT:"Your campaign",lien:"Link to the post, profile or website",lienPh:"https://",pays:"Country to target",paysPh:"E.g. Burkina Faso",aud:"Desired audience (age, interests)",obj:"Goal (optional)",
+ok:"I confirm this content is mine or I have the right to promote it, that it follows Facebook and Instagram rules, and that I understand no result is guaranteed.",
+send:"Pay and launch",
+e_lien_invalide:"This link is not valid for this offer (Facebook, Instagram or an https website).",e_pays_invalide:"Enter the country to target.",e_accord_requis:"Tick the confirmation box.",e_offre_inconnue:"This offer is no longer available.",e_trop_de_tentatives:"Too many attempts. Try again later.",
+none:"No campaigns yet.",noneLogin:"Log in to find all your campaigns.",st:"Status",hist:"History",paidOn:"Paid on",created:"Created on",target:"Country",dur:"Duration",budget:"Ad budget",link:"Link",
+refresh:"Refresh",stats:"Results",
+manual:"Payment received. Your campaign is being reviewed before it starts. You can follow its status on this page.",
+paidT:"Payment received",paidD:"Your order is saved. Follow its progress in “My campaigns”.",track:"Track my campaign",
+admO:"Orders",admF:"Offers and prices",meta:"Meta campaign ID",notes:"Notes",save:"Save",usd:"Price $",xof:"Price XOF",bud:"Ad budget $",act:"Active",fees:"Fees",
+denied:"Administrator access only.",loading:"Loading…",
+S:{attente_paiement:"Awaiting payment",paiement_echoue:"Payment failed",paiement_confirme:"Payment confirmed",traitement:"Processing",autorisation_manquante:"Authorization missing",campagne_creation:"Creating campaign",en_examen:"Under platform review",active:"Active",en_pause:"Paused",terminee:"Completed",echec:"Failed",revue_manuelle:"Payment confirmed, being verified",remboursement_demande:"Refund requested",rembourse:"Refunded"}}};
+const P=k=>(PUI[lang][k]!==undefined?PUI[lang][k]:(PUI.fr[k]||k));
+const PS=s=>(PUI[lang].S[s]||s);
+const FN=u=>{const o=u||{};return o[lang]||o.fr||""};
+let PUB=null;
+async function loadPub(){
+  if(PUB||!sb)return PUB;
+  try{
+    const [s,f]=await Promise.all([sb.from("pub_services").select("*").order("ordre"),sb.from("pub_forfaits").select("*").order("ordre")]);
+    PUB={services:s.data||[],forfaits:f.data||[]};
+  }catch(e){PUB={services:[],forfaits:[]}}
+  return PUB;
+}
+function pubIds(){try{const a=JSON.parse(localStorage.getItem("md_pub")||"[]");return Array.isArray(a)?a.filter(x=>UUID.test(x)):[]}catch(e){return[]}}
+function pubRemember(id){try{const a=pubIds().filter(x=>x!==id);a.unshift(id);localStorage.setItem("md_pub",JSON.stringify(a.slice(0,30)))}catch(e){}}
+const fdate=d=>d?new Date(d).toLocaleDateString(lang==="fr"?"fr-FR":"en-US"):"";
+function adBanner(){
+  return `<div class="pack"><div><b>${esc(P("adT"))}</b><p>${esc(P("adD"))}</p></div><div class="row"><a class="btn" href="#/pub">${esc(P("adBtn"))}</a><a class="btn alt" href="#/pub/mes">${esc(P("mine"))}</a>${S.admin?`<a class="btn alt" href="#/pub/admin">${esc(P("adm"))}</a>`:""}</div></div>`;
+}
+async function pubOffers(el){
+  const d=await loadPub();
+  const sv=d.services.filter(s=>s.actif);
+  el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("pt"))}</h2><p class="cd">${esc(P("pd"))}</p>`+
+   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join("")}</div>`).join("")+
+   `<div class="note">${esc(P("note"))}</div>`;
+}
+function openPubForm(fid){
+  const f=(PUB&&PUB.forfaits.find(x=>x.id===fid));if(!f)return;
+  const s=PUB.services.find(x=>x.id===f.service_id)||{};
+  const em=S.user?esc(S.user.email):"";
+  modal(`<h3>${esc(P("fT"))}</h3><p class="sub">${esc(FN(s.nom))} · ${esc(FN(f.nom))} · <b style="color:#fb923c">${esc(fmtUsd(Number(f.prix_usd)))}</b> · ${f.duree_jours} ${esc(P("days"))}</p>
+  <form id="pubf" data-fid="${esc(fid)}" novalidate>
+   <label for="p_lien">${esc(P("lien"))}</label><input id="p_lien" type="url" maxlength="500" placeholder="${esc(P("lienPh"))}" required>
+   <label for="p_pays">${esc(P("pays"))}</label><input id="p_pays" type="text" maxlength="60" placeholder="${esc(P("paysPh"))}" required>
+   <label for="p_aud">${esc(P("aud"))}</label><input id="p_aud" type="text" maxlength="300">
+   <label for="p_obj">${esc(P("obj"))}</label><input id="p_obj" type="text" maxlength="200">
+   <div class="two"><div><label for="p_prenom">${esc(T("prenom"))}</label><input id="p_prenom" type="text" autocomplete="given-name" maxlength="60" required></div>
+   <div><label for="p_nom">${esc(T("nom"))}</label><input id="p_nom" type="text" autocomplete="family-name" maxlength="60" required></div></div>
+   <label for="p_email">${esc(T("email"))}</label><input id="p_email" type="email" autocomplete="email" maxlength="254" value="${em}" required>
+   <label for="p_tel">${esc(T("tel"))}</label><input id="p_tel" type="tel" autocomplete="tel" placeholder="+226 70 00 00 00" maxlength="20" required>
+   <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:400"><input id="p_ok" type="checkbox" style="width:auto;margin-top:4px"><span>${esc(P("ok"))}</span></label>
+   <div class="row"><button class="btn" id="pubpay" type="submit">${esc(P("send"))}</button></div><div class="msg" id="fmsg"></div></form>`);
+  $("pubf").onsubmit=submitPub;
+}
+async function submitPub(e){
+  e.preventDefault();
+  const body={forfait_id:e.target.dataset.fid,lien:$("p_lien").value.trim(),pays:$("p_pays").value.trim(),audience:$("p_aud").value.trim(),objectif:$("p_obj").value.trim(),prenom:$("p_prenom").value.trim(),nom:$("p_nom").value.trim(),email:$("p_email").value.trim(),telephone:$("p_tel").value.trim(),accepte:$("p_ok").checked};
+  if(body.prenom.length<2||body.nom.length<2)return setMsg(T("err_nom_invalide"),"bad");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email))return setMsg(T("err_email_invalide"),"bad");
+  if(!/^\+?\d{8,15}$/.test(body.telephone.replace(/[\s.\-()]/g,"")))return setMsg(T("err_telephone_invalide"),"bad");
+  if(!/^https:\/\//i.test(body.lien))return setMsg(P("e_lien_invalide"),"bad");
+  if(body.pays.length<2)return setMsg(P("e_pays_invalide"),"bad");
+  if(!body.accepte)return setMsg(P("e_accord_requis"),"bad");
+  const btn=$("pubpay");btn.disabled=true;setMsg(T("wait"));
+  try{
+    const r=await fetch(SB_URL+"/functions/v1/paiement/pub/commander",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(j.checkout_url&&/^https:\/\//.test(j.checkout_url)){if(j.commande_id)pubRemember(j.commande_id);location.href=j.checkout_url;return}
+    const k="e_"+j.erreur;
+    setMsg(PUI[lang][k]||(T("err_"+j.erreur)!=="err_"+j.erreur?T("err_"+j.erreur):T("err_generic")),"bad");
+  }catch(x){setMsg(T("err_generic"),"bad")}
+  btn.disabled=false;
+}
+async function pubSvcName(id){const d=await loadPub();const s=d.services.find(x=>x.id===id);return s?FN(s.nom):id}
+async function pubMine(el){
+  el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("mine"))}</h2><div id="pm">${esc(P("loading"))}</div>`;
+  await loadPub();
+  const rows=new Map();
+  if(S.user&&sb){try{const r=await sb.from("pub_commandes").select("id,statut,service_id,forfait_id,cree_le").order("cree_le",{ascending:false});(r.data||[]).forEach(x=>rows.set(x.id,x))}catch(e){}}
+  for(const id of pubIds()){
+    if(rows.has(id))continue;
+    try{const r=await fetch(SB_URL+"/functions/v1/paiement/pub/suivi",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});const j=await r.json();if(j.commande)rows.set(id,j.commande)}catch(e){}
+  }
+  const box=$("pm");if(!box)return;
+  const list=[...rows.values()].sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le)));
+  box.innerHTML=(list.length?list.map(c=>{const s=PUB.services.find(x=>x.id===c.service_id);const f=PUB.forfaits.find(x=>x.id===c.forfait_id);return `<a class="opt" href="#/pub/suivi/${esc(c.id)}"><b>${esc(s?FN(s.nom):c.service_id)}${f?" · "+esc(FN(f.nom)):""}</b><span>${esc(fdate(c.cree_le))}</span><em>${esc(PS(c.statut))}</em></a>`}).join(""):`<p class="sub">${esc(P("none"))}</p>`)+(S.user?"":`<p class="sub">${esc(P("noneLogin"))}</p>`);
+}
+async function pubSuivi(el,id){
+  el.innerHTML=`<button class="back" type="button" onclick="location.hash='#/pub/mes'">${esc(P("back"))}</button><h2>${esc(P("mine"))}</h2><div id="ps">${esc(P("loading"))}</div>`;
+  await loadPub();
+  let j={};
+  try{
+    let r=await fetch(SB_URL+"/functions/v1/paiement/pub/suivi",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});j=await r.json();
+    if(j.commande&&j.commande.statut==="attente_paiement"){
+      await fetch(SB_URL+"/functions/v1/paiement/pub/verifier",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});
+      r=await fetch(SB_URL+"/functions/v1/paiement/pub/suivi",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});j=await r.json();
+    }
+  }catch(e){}
+  const box=$("ps");if(!box)return;
+  const c=j.commande;
+  if(!c){box.innerHTML=`<p class="sub">${esc(T("err_generic"))}</p>`;return}
+  pubRemember(c.id);
+  const sn=await pubSvcName(c.service_id);
+  const st=c.stats&&typeof c.stats==="object"?Object.entries(c.stats).filter(([k,v])=>typeof v==="number"||typeof v==="string"):[];
+  box.innerHTML=`<div class="lockbox"><b>${esc(sn)}</b><p class="price" style="margin:8px 0">${esc(P("st"))} : <b>${esc(PS(c.statut))}</b></p>
+   ${c.statut==="revue_manuelle"?`<p class="sub">${esc(P("manual"))}</p>`:""}
+   <p class="sub">${esc(P("link"))} : <span style="word-break:break-all">${esc(c.lien)}</span><br>${esc(P("target"))} : ${esc(c.pays)} · ${esc(P("dur"))} : ${c.duree_jours} ${esc(P("days"))}<br>${esc(P("budget"))} : ${esc(fmtUsd(Number(c.budget_media_usd)))}<br>${esc(P("created"))} ${esc(fdate(c.cree_le))}${c.paye_le?" · "+esc(P("paidOn"))+" "+esc(fdate(c.paye_le)):""}</p>
+   ${st.length?`<p class="sub"><b>${esc(P("stats"))}</b><br>${st.map(([k,v])=>esc(k)+" : "+esc(v)).join("<br>")}</p>`:""}
+   <p class="sub"><b>${esc(P("hist"))}</b><br>${(j.evenements||[]).map(x=>esc(fdate(x.cree_le))+" — "+esc(PS(x.statut))).join("<br>")}</p>
+   <div class="row"><button class="btn alt" type="button" onclick="render(true)">${esc(P("refresh"))}</button></div></div><div class="note">${esc(P("note"))}</div>`;
+}
+async function pubAdmin(el){
+  if(!S.admin){el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><p class="sub">${esc(P("denied"))}</p>`;return}
+  el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("adm"))}</h2><div id="pa">${esc(P("loading"))}</div>`;
+  const [o,f]=await Promise.all([sb.from("pub_commandes").select("*").order("cree_le",{ascending:false}).limit(100),sb.from("pub_forfaits").select("*").order("service_id").order("ordre")]);
+  const box=$("pa");if(!box)return;
+  const sts=Object.keys(PUI.fr.S);
+  box.innerHTML=`<h3>${esc(P("admO"))}</h3>`+((o.data||[]).map(c=>`<div class="lockbox" data-oid="${esc(c.id)}"><b>${esc(c.service_id)} · ${esc(c.forfait_id)} · ${esc(fmtUsd(Number(c.prix_usd)))}</b>
+   <p class="sub">${esc(c.prenom)} ${esc(c.nom)} · ${esc(c.email)} · ${esc(c.telephone)}<br>${esc(c.pays)} · ${esc(c.audience||"")} · ${esc(c.objectif||"")}<br><span style="word-break:break-all">${esc(c.lien)}</span><br>${esc(fdate(c.cree_le))}${c.erreur?" · "+esc(c.erreur):""}</p>
+   <select class="o_st">${sts.map(s=>`<option value="${s}"${s===c.statut?" selected":""}>${esc(PS(s))}</option>`).join("")}</select>
+   <input class="o_meta" type="text" maxlength="100" placeholder="${esc(P("meta"))}" value="${esc(c.meta_campagne_id||"")}">
+   <input class="o_notes" type="text" maxlength="500" placeholder="${esc(P("notes"))}" value="${esc(c.notes_admin||"")}">
+   <div class="row"><button class="btn o_save" type="button">${esc(P("save"))}</button><span class="msg"></span></div></div>`).join("")||`<p class="sub">${esc(P("none"))}</p>`)+
+   `<h3>${esc(P("admF"))}</h3>`+((f.data||[]).map(x=>`<div class="lockbox" data-fid="${esc(x.id)}"><b>${esc(x.id)}</b>
+   <div class="two"><div><label>${esc(P("usd"))}</label><input class="f_usd" type="number" step="0.01" min="0" value="${x.prix_usd}"></div><div><label>${esc(P("xof"))}</label><input class="f_xof" type="number" step="1" min="0" value="${x.prix_xof}"></div></div>
+   <div class="two"><div><label>${esc(P("bud"))}</label><input class="f_bud" type="number" step="0.01" min="0" value="${x.budget_media_usd}"></div><div><label>${esc(P("act"))}</label><select class="f_act"><option value="1"${x.actif?" selected":""}>✔</option><option value="0"${x.actif?"":" selected"}>✖</option></select></div></div>
+   <div class="row"><button class="btn f_save" type="button">${esc(P("save"))}</button><span class="msg"></span></div></div>`).join(""));
+  box.querySelectorAll(".o_save").forEach(b=>b.onclick=async()=>{
+    const w=b.closest("[data-oid]"),m=w.querySelector(".msg");
+    const r=await sb.from("pub_commandes").update({statut:w.querySelector(".o_st").value,meta_campagne_id:w.querySelector(".o_meta").value.trim()||null,notes_admin:w.querySelector(".o_notes").value.trim()||null}).eq("id",w.dataset.oid);
+    m.textContent=r.error?T("err_generic"):T("saved");
+  });
+  box.querySelectorAll(".f_save").forEach(b=>b.onclick=async()=>{
+    const w=b.closest("[data-fid]"),m=w.querySelector(".msg");
+    const usd=Number(w.querySelector(".f_usd").value),xof=Math.round(Number(w.querySelector(".f_xof").value)),bud=Number(w.querySelector(".f_bud").value);
+    if(!(usd>0)||!(xof>0)||!(bud>=0)||bud>usd){m.textContent=T("err_generic");return}
+    const r=await sb.from("pub_forfaits").update({prix_usd:usd,prix_xof:xof,budget_media_usd:bud,actif:w.querySelector(".f_act").value==="1"}).eq("id",w.dataset.fid);
+    PUB=null;m.textContent=r.error?T("err_generic"):T("saved");
+  });
+}
+function pubRoute(){
+  const m=location.hash.match(/^#\/pub(?:\/(mes|admin)|\/suivi\/([0-9a-f-]{36}))?$/i);
+  if(!m)return false;
+  $("app").innerHTML="";const el=$("app");
+  if(m[1]==="mes")pubMine(el);else if(m[1]==="admin")pubAdmin(el);else if(m[2]&&UUID.test(m[2]))pubSuivi(el,m[2]);else pubOffers(el);
+  return true;
+}
+async function handlePubReturn(id){
+  modal(`<h3>${esc(T("checking"))}</h3><p class="sub">${esc(T("checkingD"))}</p><div class="msg" id="fmsg"></div>`);
+  pubRemember(id);
+  for(let i=0;i<15;i++){
+    let j={};
+    try{const r=await fetch(SB_URL+"/functions/v1/paiement/pub/verifier",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});j=await r.json()}catch(e){}
+    if(j.statut&&j.statut!=="attente_paiement"&&j.statut!=="paiement_echoue"){
+      modal(`<h3>✅ ${esc(P("paidT"))}</h3><p class="sub">${esc(P("paidD"))}</p><div class="row"><a class="btn" href="#/pub/suivi/${esc(id)}" data-close="1">${esc(P("track"))}</a></div>`);
+      return;
+    }
+    if(j.statut==="paiement_echoue"){modal(`<h3>${esc(T("failed"))}</h3><p class="sub">${esc(T("failedD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);return}
+    await sleep(4000);
+  }
+  modal(`<h3>${esc(T("pending"))}</h3><p class="sub">${esc(T("pendingD"))}</p><div class="row"><a class="btn" href="#/pub/suivi/${esc(id)}" data-close="1">${esc(P("track"))}</a></div>`);
+}
+
 async function handleReturn(){
-  let id="";try{id=new URLSearchParams(location.search).get("commande")||""}catch(e){}
+  let id="",pid="";try{const q=new URLSearchParams(location.search);id=q.get("commande")||"";pid=q.get("pub")||""}catch(e){}
+  if(UUID.test(pid)){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}return handlePubReturn(pid)}
   if(!UUID.test(id))return;
   try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   modal(`<h3>${esc(T("checking"))}</h3><p class="sub">${esc(T("checkingD"))}</p><div class="msg" id="fmsg"></div>`);
@@ -360,6 +546,7 @@ function render(keep){
   $("bfr").classList.toggle("on",lang==="fr");$("ben").classList.toggle("on",lang==="en");
   $("me").textContent=S.user?"👤 "+S.user.email:T("login");
   const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
+  if(pubRoute()){$("foot").textContent="© Motifs Digital";if(!keep)window.scrollTo(0,0);return}
   $("app").innerHTML=m?page(m[1]):home();
   if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
   $("foot").textContent="© Motifs Digital";
@@ -369,6 +556,7 @@ document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
+  const pb=t.closest("[data-pub]");if(pb){e.preventDefault();openPubForm(pb.dataset.pub);return}
   const f=t.closest("[data-form]");if(f){openForm(f.dataset.form);return}
   const l=t.closest("[data-login]");if(l){openLogin();return}
   const c=t.closest("[data-close]");if(c){closeModal();return}
