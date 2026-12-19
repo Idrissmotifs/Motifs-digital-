@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f766e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23lg%29%22%2F%3E%3Cpath%20d%3D%22M14%2047V21l18%2018%2018-18v26%22%20fill%3D%22none%22%20stroke%3D%22%232dd4bf%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2211%22%20r%3D%224%22%20fill%3D%22%23fb923c%22%2F%3E%3C%2Fsvg%3E">
 <title>Motifs Digital - Formations IA</title>
 <meta name="description" content="Formations vidéo et prompts pour créer avec l'IA, étape par étape.">
 <style>
@@ -12,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-ap
 a{color:inherit}
 .w{max-width:960px;margin:0 auto;padding:0 16px 60px}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:8px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:18px}.logo span{color:var(--acc)}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:9px}.logo .lt span{color:var(--acc)}.dl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}.dl button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 10px;cursor:pointer}.dl button:hover{color:var(--acc);border-color:var(--acc)}
 .hr{display:flex;gap:8px;align-items:center}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;font-weight:700;padding:7px 12px;cursor:pointer}
@@ -97,7 +98,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 <body>
 <div class="w">
 <header>
-<div class="logo">Motifs <span>Digital</span></div>
+<div class="logo"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M14 47V21l18 18 18-18v26" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="11" r="4" fill="#fb923c"/></svg><span class="lt">Motifs <span>Digital</span></span></div>
 <div class="hr"><button class="me" id="me" type="button"></button><div class="lang" role="group" aria-label="Language"><button id="bfr" type="button">FR</button><button id="ben" type="button">EN</button></div></div>
 </header>
 <main id="app"></main>
@@ -540,22 +541,43 @@ async function handleReturn(){
   modal(`<h3>${esc(T("pending"))}</h3><p class="sub">${esc(T("pendingD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
 }
 
+/* ---------- logo ---------- */
+const LG={m:'<rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M14 47V21l18 18 18-18v26" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="11" r="4" fill="#fb923c"/>',d:'<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>'};
+function logoSvg(full){
+  const w=full?520:128,h=full?128:128;
+  const body=full?'<rect width="520" height="128" rx="24" fill="#0f172a"/><g transform="scale(2)">'+LG.m+'</g><text x="150" y="82" font-family="system-ui,Segoe UI,Roboto,Arial,sans-serif" font-size="52" font-weight="800" fill="#f8fafc">Motifs <tspan fill="#2dd4bf">Digital</tspan></text>':'<g transform="scale(2)">'+LG.m+'</g>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${LG.d}${body}</svg>`;
+}
+function saveBlob(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function downloadLogo(kind){
+  if(kind==="svg"){saveBlob(new Blob([logoSvg(true)],{type:"image/svg+xml"}),"motifs-digital-logo.svg");return}
+  const full=kind==="png",svg=logoSvg(full),sc=full?2:4;
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=(full?520:128)*sc;c.height=128*sc;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(b)saveBlob(b,full?"motifs-digital-logo.png":"motifs-digital-icone.png")},"image/png")};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function footHtml(){
+  const f=lang==="fr";
+  return `© Motifs Digital<div class="dl"><button type="button" data-dl="png">${f?"Logo PNG":"Logo PNG"}</button><button type="button" data-dl="svg">${f?"Logo SVG":"Logo SVG"}</button><button type="button" data-dl="icon">${f?"Icône PNG":"Icon PNG"}</button></div>`;
+}
+
 /* ---------- affichage ---------- */
 function render(keep){
   document.documentElement.lang=lang;
   $("bfr").classList.toggle("on",lang==="fr");$("ben").classList.toggle("on",lang==="en");
   $("me").textContent=S.user?"👤 "+S.user.email:T("login");
   const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
-  if(pubRoute()){$("foot").textContent="© Motifs Digital";if(!keep)window.scrollTo(0,0);return}
+  if(pubRoute()){$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
   $("app").innerHTML=m?page(m[1]):home();
   if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
-  $("foot").textContent="© Motifs Digital";
+  $("foot").innerHTML=footHtml();
   if(!keep)window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
+  const dl=t.closest("[data-dl]");if(dl){downloadLogo(dl.dataset.dl);return}
   const pb=t.closest("[data-pub]");if(pb){e.preventDefault();openPubForm(pb.dataset.pub);return}
   const f=t.closest("[data-form]");if(f){openForm(f.dataset.form);return}
   const l=t.closest("[data-login]");if(l){openLogin();return}
