@@ -76,6 +76,18 @@ video{width:100%;border-radius:18px;background:#000;display:block;margin:10px 0 
 .pr button.ok{background:var(--good);color:#fff}
 .det iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000;display:block;margin:8px 0}
 .det a.btn{margin:4px 0}
+.vlist{list-style:none;margin:10px 0;padding:0}
+.vrow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.vn{font-weight:800;color:var(--acc);min-width:18px}
+.vl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.vb{display:flex;gap:4px}
+.vb button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer}
+.vb button:disabled{opacity:.35;cursor:default}
+.vt{margin:14px 0 4px;font-size:16px}
+textarea{width:100%;font:inherit;font-size:16px;background:#fff;border:1px solid #E5D5C3;color:var(--ink);border-radius:12px;padding:12px 14px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(234,88,12,.15)}
+input[type=file]{width:100%;font:inherit;font-size:15px}
+
 .sk{color:var(--mute);padding:20px 0}
 #modal[hidden]{display:none}
 #modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -117,6 +129,7 @@ const SB_URL="https://zvapjfiocjviiwfjrqnd.supabase.co";
 const SB_KEY="sb_publishable_rAiEhcgKHN6hLdYGRIRznw_Hpw21omj";
 const SITE="https://motifs-digital.tech";
 const COVER=SB_URL+"/storage/v1/object/public/covers";
+const cv=it=>COVER+"/cover_"+it.id+"_"+lang+".jpg?v="+(it.v||2);
 const CATS=[{"id": "video", "t": {"fr": "Vidéo IA", "en": "AI Video"}, "d": {"fr": "Apprends à créer des vidéos avec les outils d'IA.", "en": "Learn to create videos with AI tools."}}, {"id": "social", "t": {"fr": "Réseaux sociaux", "en": "Social media"}, "d": {"fr": "Créer ses comptes et comprendre les règles de monétisation.", "en": "Create your accounts and understand monetization rules."}}, {"id": "prompts", "t": {"fr": "Prompts", "en": "Prompts"}, "d": {"fr": "100 prompts prêts à copier, en 8 familles (en anglais).", "en": "100 ready-to-copy prompts in 8 families."}}, {"id": "image", "t": {"fr": "Images et affiches", "en": "Images and posters"}, "d": {"fr": "Photos pros, affiches et dessins animés avec l'IA.", "en": "Pro photos, posters and cartoons with AI."}}, {"id": "tools", "t": {"fr": "Outils et guides", "en": "Tools and guides"}, "d": {"fr": "Des outils interactifs et un guide pratique (contenu en anglais).", "en": "Interactive tools and a practical guide (content in English)."}}];const ITEMS=[{"id": "flow", "cat": "video", "t": {"fr": "Créer ta première vidéo IA avec Google Flow", "en": "Make your first AI video with Google Flow"}, "sub": {"fr": "Du texte à la vidéo en 8 étapes", "en": "From text to video in 8 steps"}, "res": {"fr": "Passe du texte à la vidéo avec Google Flow : décris ta scène, règle les options, pars d'une image et garde le même personnage d'un plan à l'autre.", "en": "Go from text to video with Google Flow: describe your scene, set the options, start from an image and keep the same character from one shot to the next."}}, {"id": "vidu", "cat": "video", "t": {"fr": "Créer une vidéo IA avec Vidu", "en": "Make an AI video with Vidu"}, "sub": {"fr": "3 modes, un seul bouton Create", "en": "3 modes, one Create button"}}, {"id": "youtube", "cat": "social", "t": {"fr": "Créer une chaîne YouTube et comprendre la monétisation", "en": "Create a YouTube channel and understand monetization"}, "sub": {"fr": "Règles officielles vérifiées le 15 décembre 2026", "en": "Official rules checked on December 15, 2026"}, "res": {"fr": "Crée ta chaîne YouTube, comprends les conditions officielles de monétisation selon ton pays et évite les erreurs qui mènent à la démonétisation.", "en": "Create your YouTube channel, understand the official monetization conditions for your country and avoid the mistakes that lead to demonetization."}}, {"id": "runway", "cat": "video", "t": {"fr": "Créer une vidéo avec Runway (Gen-4.5)", "en": "Make a video with Runway (Gen-4.5)"}, "sub": {"fr": "Texte ou image vers vidéo", "en": "Text or image to video"}}, {"id": "higgsfield", "cat": "video", "t": {"fr": "Créer avec Higgsfield", "en": "Create with Higgsfield"}, "sub": {"fr": "Une plateforme, plusieurs modèles", "en": "One platform, many models"}}, {"id": "luma", "cat": "video", "t": {"fr": "Créer avec Luma Dream Machine", "en": "Create with Luma Dream Machine"}, "sub": {"fr": "Du brouillon à la haute qualité", "en": "From draft to high quality"}}, {"id": "pika", "cat": "video", "t": {"fr": "Créer une vidéo avec Pika", "en": "Make a video with Pika"}, "sub": {"fr": "Video Studio, étape par étape", "en": "Video Studio, step by step"}}, {"id": "hailuo", "cat": "video", "t": {"fr": "Créer avec Hailuo AI", "en": "Create with Hailuo AI"}, "sub": {"fr": "Hailuo 2.3 en 8 étapes", "en": "Hailuo 2.3 in 8 steps"}, "res": {"fr": "Crée des clips avec Hailuo AI à partir d'un texte ou d'une image. Tu apprends à écrire un prompt complet (sujet, action, caméra, décor, lumière) et à régler les options.", "en": "Create clips with Hailuo AI from a text or an image. You learn to write a complete prompt (subject, action, camera, setting, light) and to set the options."}}, {"id": "heygen", "cat": "video", "t": {"fr": "Créer un avatar parlant avec HeyGen", "en": "Make a talking avatar with HeyGen"}, "sub": {"fr": "D'un texte à une vidéo avec présentateur", "en": "From a script to a presenter video"}, "res": {"fr": "Crée une vidéo avec un présentateur virtuel : choisis un avatar, écris ton script avec des phrases courtes, lance la génération, puis télécharge ta vidéo.", "en": "Create a video with a virtual presenter: choose an avatar, write your script in short sentences, start the generation, then download your video."}}, {"id": "kling", "cat": "video", "t": {"fr": "Créer avec Kling AI", "en": "Create with Kling AI"}, "sub": {"fr": "Deux points d'entrée à comprendre", "en": "Two entry points to understand"}, "res": {"fr": "Découvre Kling AI : choisis ton point d'entrée, décris l'action et le son, ajoute des images de référence, puis génère et télécharge ta vidéo. Tu apprends aussi à structurer un long prompt.", "en": "Discover Kling AI: choose your entry point, describe the action and the sound, add reference images, then generate and download your video. You also learn to structure a long prompt."}}, {"id": "gemini", "cat": "video", "t": {"fr": "Créer une vidéo dans Gemini", "en": "Make a video in Gemini"}, "sub": {"fr": "Disponible avec un abonnement", "en": "Available with a subscription"}, "res": {"fr": "Crée une vidéo dans Gemini à partir d'un texte ou d'une de tes photos : écris ton prompt, choisis le format et télécharge le résultat. Disponible avec un abonnement.", "en": "Create a video in Gemini from a text or one of your photos: write your prompt, choose the format and download the result. Available with a subscription."}}, {"id": "dreamina", "cat": "video", "t": {"fr": "Créer une vidéo avec Dreamina", "en": "Make a video with Dreamina"}, "sub": {"fr": "Texte ou image vers vidéo (Seedance)", "en": "Text or image to video (Seedance)"}, "res": {"fr": "Crée une vidéo avec Dreamina à partir d'un texte ou d'une image : écris ton prompt, choisis le modèle et les options, génère, puis prévisualise et télécharge.", "en": "Create a video with Dreamina from a text or an image: write your prompt, choose the model and the options, generate, then preview and download."}}, {"id": "pixverse", "cat": "video", "t": {"fr": "Créer une vidéo avec PixVerse", "en": "Make a video with PixVerse"}, "sub": {"fr": "Texte ou image vers vidéo", "en": "Text or image to video"}, "res": {"fr": "Crée une vidéo avec PixVerse à partir d'un texte ou d'une image : un sujet, une action, un mouvement de caméra. Génère plusieurs versions, compare et télécharge la meilleure.", "en": "Create a video with PixVerse from a text or an image: one subject, one action, one camera move. Generate several versions, compare and download the best."}}, {"id": "canva", "cat": "image", "t": {"fr": "Créer des images avec Canva Magic Media", "en": "Make images with Canva Magic Media"}, "sub": {"fr": "Génération d'images dans Canva", "en": "AI image generation inside Canva"}, "res": {"fr": "Crée des images avec Magic Media dans Canva : décris ton idée, choisis un style et un format, génère, puis améliore le résultat pour tes publications.", "en": "Create images with Magic Media in Canva: describe your idea, choose a style and a format, generate, then improve the result for your posts."}}, {"id": "firefly", "cat": "image", "t": {"fr": "Créer des images avec Adobe Firefly", "en": "Make images with Adobe Firefly"}, "sub": {"fr": "Générer une image à partir d'un texte", "en": "Generate an image from text"}, "res": {"fr": "Crée des images avec Adobe Firefly : choisis un modèle et un format, écris ton prompt en langage simple, compare les résultats et télécharge le meilleur.", "en": "Create images with Adobe Firefly: pick a model and a format, write your prompt in plain language, compare the results and download the best one."}}, {"id": "leonardo", "cat": "image", "t": {"fr": "Créer des images avec Leonardo", "en": "Make images with Leonardo"}, "sub": {"fr": "Génération et agrandissement", "en": "Generation and upscaling"}, "res": {"fr": "Génère des images avec Leonardo, ajoute une image de référence si tu en as une, vérifie le coût en jetons avant de lancer, puis agrandis ta préférée.", "en": "Generate images with Leonardo, add a reference image if you have one, check the token cost before you start, then upscale your favorite."}}, {"id": "geminiimg", "cat": "image", "t": {"fr": "Créer et retoucher des images avec Gemini", "en": "Create and edit images with Gemini"}, "sub": {"fr": "Génération et édition (Nano Banana)", "en": "Generation and editing (Nano Banana)"}, "res": {"fr": "Génère des images avec Gemini à partir d'un texte, puis retouche-les en décrivant simplement la modification voulue : un détail, le fond ou le format.", "en": "Generate images with Gemini from a text, then retouch them by simply describing the change you want: a detail, the background or the format."}}, {"id": "midjourney", "cat": "image", "t": {"fr": "Créer des images avec Midjourney", "en": "Make images with Midjourney"}, "sub": {"fr": "Outil payant : le guide de départ", "en": "Paid tool: the starter guide"}, "res": {"fr": "Découvre Midjourney, un outil payant : écris ton prompt dans la barre Imagine, règle le format avec les paramètres, puis modifie et agrandis ton image préférée.", "en": "Discover Midjourney, a paid tool: write your prompt in the Imagine bar, set the format with parameters, then edit and upscale your favorite image."}}, {"id": "posters", "cat": "image", "t": {"fr": "Affiches professionnelles avec l'IA", "en": "Professional posters with AI"}, "sub": {"fr": "Méthode : brief, image, retouche", "en": "Method: brief, image, edit"}, "res": {"fr": "Crée une affiche professionnelle avec l'IA : écris ton brief (but, public, message), choisis l'outil et le style, génère, vérifie le texte, puis retouche avant de télécharger.", "en": "Create a professional poster with AI: write your brief (goal, audience, message), choose the tool and the style, generate, check the text, then retouch before downloading."}}, {"id": "photos", "cat": "image", "t": {"fr": "Photos professionnelles avec l'IA", "en": "Professional photos with AI"}, "sub": {"fr": "Méthode avec Gemini, Firefly ou Leonardo", "en": "Method with Gemini, Firefly or Leonardo"}, "res": {"fr": "Obtiens des photos réalistes avec Gemini, Firefly ou Leonardo : décris bien la scène et la lumière, compare les versions, puis retouche avant de télécharger.", "en": "Get realistic photos with Gemini, Firefly or Leonardo: describe the scene and the light well, compare versions, then retouch before downloading."}}, {"id": "cartoons", "cat": "image", "t": {"fr": "Créer un dessin animé avec l'IA", "en": "Create a cartoon with AI"}, "sub": {"fr": "Du personnage à la vidéo", "en": "From character to video"}, "res": {"fr": "Crée un personnage avec l'IA, transforme-le en clip animé, puis assemble plusieurs clips pour raconter une petite histoire. Un seul sujet et une seule action par clip.", "en": "Create a character with AI, turn it into an animated clip, then join several clips to tell a short story. One subject and one action per clip."}}, {"id": "tiktok", "cat": "social", "t": {"fr": "Démarrer sur TikTok : compte, profil, monétisation", "en": "Start on TikTok: account, profile, monetization"}, "sub": {"fr": "Ce que confirme l'aide officielle", "en": "What the official help confirms"}, "res": {"fr": "Créer un compte TikTok monétisé depuis l'Afrique sans utiliser de VPN. Technique testée sur plus de 50 comptes créés pour des clients, avec environ 80 % de réussite. Expliquée pas à pas par un formateur qui la pratique.", "en": "Create a monetized TikTok account from Africa without using a VPN. A technique tested on more than 50 accounts created for clients, with about an 80% success rate. Explained step by step by a trainer who uses it."}}, {"id": "facebook", "cat": "social", "t": {"fr": "Préparer ta page Facebook", "en": "Prepare your Facebook Page"}, "sub": {"fr": "Préparation et sources officielles", "en": "Preparation and official sources"}, "res": {"fr": "Prépare ta page Facebook avant de la créer : nom, description et images. Tu suis ensuite les étapes officielles et tu vérifies les règles de monétisation de ton pays.", "en": "Prepare your Facebook page before creating it: name, description and images. Then follow the official steps and check the monetization rules for your country."}}, {"id": "prompts1", "cat": "prompts", "t": {"fr": "Trouver des clients", "en": "Finding Clients"}, "sub": {"fr": "Emails de prospection, messages et recommandations qui lancent de vraies conversations.", "en": "Cold emails, outreach and referrals that start real conversations."}, "n": 15, "off": 0}, {"id": "prompts2", "cat": "prompts", "t": {"fr": "Propositions et tarifs", "en": "Proposals & Pricing"}, "sub": {"fr": "Fais tes devis avec confiance et protège ton périmètre et tes tarifs.", "en": "Quote with confidence, protect your scope and your rates."}, "n": 15, "off": 15}, {"id": "prompts3", "cat": "prompts", "t": {"fr": "Communication client", "en": "Client Communication"}, "sub": {"fr": "Des messages clairs et calmes pour chaque étape d'un projet.", "en": "Clear, calm messages for every stage of a project."}, "n": 15, "off": 30}, {"id": "prompts4", "cat": "prompts", "t": {"fr": "Marketing et marque personnelle", "en": "Marketing & Personal Brand"}, "sub": {"fr": "Idées de contenu et textes qui attirent des clients sans budget pub.", "en": "Content ideas and copy that attract clients without ad spend."}, "n": 15, "off": 45}, {"id": "prompts5", "cat": "prompts", "t": {"fr": "Productivité et administratif", "en": "Productivity & Admin"}, "sub": {"fr": "Organise ta semaine, ton argent et tes projets.", "en": "Organize your week, your money and your projects."}, "n": 10, "off": 60}, {"id": "prompts6", "cat": "prompts", "t": {"fr": "Positionnement et compétences", "en": "Positioning & Skills"}, "sub": {"fr": "Choisis ta niche, affine ton offre, démarque-toi.", "en": "Choose your niche, sharpen your offer, stand out."}, "n": 10, "off": 70}, {"id": "prompts7", "cat": "prompts", "t": {"fr": "Croissance et abonnements clients", "en": "Growth & Retainers"}, "sub": {"fr": "Transforme des projets ponctuels en revenus réguliers.", "en": "Turn one-off projects into steady, repeat income."}, "n": 10, "off": 80}, {"id": "prompts8", "cat": "prompts", "t": {"fr": "Situations difficiles", "en": "Tough Situations"}, "sub": {"fr": "Reste professionnel quand les choses se compliquent.", "en": "Stay professional when things get difficult."}, "n": 10, "off": 90}, {"id": "templates", "cat": "tools", "html": true, "t": {"fr": "Gabarits pour freelances : 4 outils prêts à l'emploi", "en": "Freelancer business templates: 4 ready-to-use tools"}, "sub": {"fr": "Calendrier de contenu, revenus et impôts, suivi de clients, factures", "en": "Content calendar, income and taxes, lead pipeline, invoices"}, "lk": {"fr": ["4 outils interactifs : calendrier, revenus et impôts, suivi de clients, facture", "Tes données restent enregistrées sur ton appareil"], "en": ["4 interactive tools: calendar, income and taxes, lead pipeline, invoice", "Your data stays saved on your device"]}, "res": {"fr": "4 outils prêts à l'emploi pour freelances : calendrier de contenu, revenus et impôts, suivi de clients et factures. Tes données restent enregistrées sur ton appareil.", "en": "4 ready-to-use tools for freelancers: content calendar, income and taxes, lead pipeline and invoices. Your data stays saved on your device."}}, {"id": "guide", "cat": "tools", "html": true, "t": {"fr": "Créer du contenu pour les réseaux sociaux avec l'IA", "en": "Create social media content with AI"}, "sub": {"fr": "Un système en 7 étapes, avec des prompts à copier", "en": "A 7-step system with prompts to copy"}, "lk": {"fr": ["Guide en 7 étapes et liste de contrôle sur 30 jours", "Des prompts prêts à copier dans le guide"], "en": ["7-step guide and a 30-day checklist", "Ready-to-copy prompts inside the guide"]}}];const UI={"fr": {"htmlnote": "Contenu en anglais.", "official": "Lien officiel de", "hero": "Apprends à créer avec l'IA, étape par étape", "heroSub": "Des vidéos courtes, sans voix, avec des flèches qui montrent où cliquer, et 100 prompts prêts à copier. Chaque leçon vient aussi avec ses étapes écrites.", "all": "Tout", "back": "← Retour", "steps": "Les étapes", "tips": "À retenir", "login": "Se connecter", "locked": "Verrouillé", "unlocked": "Débloqué", "offer": "Profitez de l'offre", "packT": "Toutes les formations", "packD": "Toutes les vidéos et les 100 prompts, un seul paiement.", "optOne": "Cette formation seulement", "optAll": "Toutes les formations", "already": "J'ai déjà acheté l'accès : me connecter", "formT": "Vos informations", "prenom": "Prénom", "nom": "Nom", "email": "Adresse email (valide)", "tel": "Numéro de téléphone", "pay": "Payer maintenant", "formNote": "Utilisez votre vrai nom et un email que vous consultez : l'accès sera lié à cette adresse et un lien de connexion y sera envoyé.", "wait": "Un instant...", "loginT": "Se connecter", "loginD": "Entrez l'email utilisé pour l'achat. Nous vous envoyons un lien de connexion.", "sendLink": "Recevoir mon lien", "linkSent": "Lien envoyé à {e}. Ouvrez-le depuis cet appareil (pensez aux spams).", "already_bought": "Vous avez déjà accès à cette offre. Nous vous envoyons un lien de connexion.", "account": "Mon compte", "adminTag": "Administrateur", "myAcc": "Mes accès", "allAcc": "toutes les formations", "logout": "Se déconnecter", "lk_video": "Vidéo d'environ 1 min 30, sans voix, avec musique", "lk_steps": "Étapes détaillées et conseils", "lk_prompts": "{n} prompts prêts à copier et à adapter", "lk_copy": "Bouton Copier sur chaque prompt", "lk_mail": "Accès avec votre email, sur tous vos appareils", "loading": "Chargement...", "loadErr": "Impossible de charger le contenu. Rechargez la page ou reconnectez-vous.", "illu": "Les vidéos utilisent des illustrations, pas les écrans réels des applications.", "details": "Plus de détails", "open": "Ouvrir le lien", "copy": "Copier", "copied": "Copié", "prompt": "PROMPT", "pnote": "Les prompts sont en anglais : ils marchent dans ChatGPT, Gemini, Claude et d'autres IA. Remplace les [crochets] par tes informations. Demande à l'IA de répondre en français si tu veux.", "notice": "Informations vérifiées en décembre 2026 sur les pages officielles. Les boutons, les prix et les conditions changent : vérifie toujours dans l'application. Ces leçons ne garantissent aucun revenu.", "checking": "Vérification du paiement...", "checkingD": "Ne fermez pas cette page.", "paid": "Paiement confirmé", "paidMail": "Un lien de connexion a été envoyé à {e}. Ouvrez-le pour accéder à vos formations.", "paidOk": "Vos formations sont débloquées.", "failed": "Paiement échoué", "failedD": "Le paiement n'a pas abouti. Vous pouvez réessayer.", "pending": "Paiement en attente", "pendingD": "Nous n'avons pas encore reçu la confirmation. Si vous avez payé, revenez dans quelques minutes et connectez-vous avec votre email.", "admT": "Lien Google Drive", "admD": "Ajoutez une vidéo avec une autre méthode. Elle s'affichera dans « Plus de détails » pour les clients de cette formation.", "admUrl": "Lien (https)", "admBad": "Collez un lien qui commence par https://", "save": "Enregistrer", "remove": "Supprimer", "saved": "Enregistré.", "err_email_invalide": "Adresse email invalide.", "err_nom_invalide": "Entrez votre prénom et votre nom (2 lettres minimum).", "err_telephone_invalide": "Numéro de téléphone invalide (8 à 15 chiffres, avec l'indicatif).", "err_paiement_non_configure": "Le paiement sera bientôt disponible. Réessayez plus tard.", "err_paiement_indisponible": "Le paiement est momentanément indisponible. Réessayez dans un instant.", "err_trop_de_tentatives": "Trop de tentatives. Réessayez dans une heure.", "err_offre_inconnue": "Offre introuvable.", "err_mail": "L'envoi du lien a échoué. Réessayez dans une minute.", "err_generic": "Une erreur est survenue. Réessayez."}, "en": {"htmlnote": "Content in English.", "official": "Official link for", "hero": "Learn to create with AI, step by step", "heroSub": "Short videos with no voice, with arrows that show where to click, plus 100 ready-to-copy prompts. Every lesson also comes with written steps.", "all": "All", "back": "← Back", "steps": "The steps", "tips": "Key tips", "login": "Log in", "locked": "Locked", "unlocked": "Unlocked", "offer": "Get the offer", "packT": "All courses", "packD": "Every video and the 100 prompts, one payment.", "optOne": "This course only", "optAll": "All courses", "already": "I already bought access: log in", "formT": "Your details", "prenom": "First name", "nom": "Last name", "email": "Email address (valid)", "tel": "Phone number", "pay": "Pay now", "formNote": "Use your real name and an email you check: access is tied to this address and a login link will be sent there.", "wait": "One moment...", "loginT": "Log in", "loginD": "Enter the email used for the purchase. We will send you a login link.", "sendLink": "Get my link", "linkSent": "Link sent to {e}. Open it on this device (check spam).", "already_bought": "You already have access to this offer. We are sending you a login link.", "account": "My account", "adminTag": "Administrator", "myAcc": "My access", "allAcc": "all courses", "logout": "Log out", "lk_video": "About 1 min 30 video, no voice, with music", "lk_steps": "Detailed steps and tips", "lk_prompts": "{n} prompts ready to copy and adapt", "lk_copy": "Copy button on every prompt", "lk_mail": "Access with your email, on all your devices", "loading": "Loading...", "loadErr": "Could not load the content. Reload the page or log in again.", "illu": "Videos use illustrations, not the real screens of the apps.", "details": "More details", "open": "Open the link", "copy": "Copy", "copied": "Copied", "prompt": "PROMPT", "pnote": "Replace the [brackets] with your own information. Works in ChatGPT, Gemini, Claude and other AIs.", "notice": "Information checked in December 2026 on official pages. Buttons, prices and conditions change: always check inside the app. These lessons do not guarantee any income.", "checking": "Checking your payment...", "checkingD": "Please keep this page open.", "paid": "Payment confirmed", "paidMail": "A login link was sent to {e}. Open it to access your courses.", "paidOk": "Your courses are unlocked.", "failed": "Payment failed", "failedD": "The payment did not go through. You can try again.", "pending": "Payment pending", "pendingD": "We have not received the confirmation yet. If you paid, come back in a few minutes and log in with your email.", "admT": "Google Drive link", "admD": "Add a video showing another method. It appears under “More details” for customers of this course.", "admUrl": "Link (https)", "admBad": "Paste a link starting with https://", "save": "Save", "remove": "Remove", "saved": "Saved.", "err_email_invalide": "Invalid email address.", "err_nom_invalide": "Enter your first and last name (2 letters minimum).", "err_telephone_invalide": "Invalid phone number (8 to 15 digits, with country code).", "err_paiement_non_configure": "Payment will be available soon. Please try again later.", "err_paiement_indisponible": "Payment is temporarily unavailable. Try again in a moment.", "err_trop_de_tentatives": "Too many attempts. Try again in an hour.", "err_offre_inconnue": "Offer not found.", "err_mail": "Sending the link failed. Try again in a minute.", "err_generic": "Something went wrong. Please try again."}};
 let lang="fr";
 try{const s=localStorage.getItem("md_lang");if(s==="fr"||s==="en")lang=s;else if((navigator.language||"").toLowerCase().indexOf("en")===0)lang="en"}catch(e){}
@@ -136,6 +149,20 @@ function hasAcc(id){return S.admin||S.acces.has("pack")||S.acces.has(id)}
 async function loadPrices(){
   if(!sb)return;
   try{const r=await sb.from("produits").select("id,prix_usd,prix_xof,accroche");(r.data||[]).forEach(x=>{S.prix[x.id]={usd:Number(x.prix_usd),xof:Number(x.prix_xof)};if(x.accroche)S.hook[x.id]=x.accroche})}catch(e){}
+}
+async function loadCustom(){
+  if(!sb)return;
+  try{
+    const r=await sb.from("formations_perso").select("id,titre,resume,actif,maj_le").order("cree_le");
+    if(r.error)return;
+    for(let i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].custom)ITEMS.splice(i,1);
+    (r.data||[]).forEach(x=>{
+      if(ITEMS.some(i=>i.id===x.id))return;
+      const t=x.titre||{},m=x.resume||{};
+      const tt={fr:t.fr||t.en||x.id,en:t.en||t.fr||x.id},mm={fr:m.fr||m.en||"",en:m.en||m.fr||""};
+      ITEMS.push({id:x.id,cat:"video",t:tt,sub:mm,res:mm,custom:true,off:x.actif===false,v:Date.parse(x.maj_le)||2});
+    });
+  }catch(e){}
 }
 async function loadAccount(){
   S.user=null;S.admin=false;S.acces=new Set();
@@ -162,7 +189,7 @@ function card(it){
   const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">🔒 ${esc(T("locked"))}</span>`;
   const price=(!acc&&S.prix[it.id])?`<div class="prow"><div class="price">${esc(priceTxt(it.id))}</div><button class="btn sm" type="button" data-buy="${it.id}">${esc(T("offer"))}</button></div>`:"";
   const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
-  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="${COVER}/cover_${it.id}_${lang}.jpg?v=2" alt="">${adm}</div><div class="b">${badge}<h3>${esc(it.t[lang])}</h3><p>${esc((it.res||it.sub)[lang])}</p>${price}</div></a>`;
+  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="${cv(it)}" alt="">${adm}</div><div class="b">${badge}<h3>${it.off?"🚫 ":""}${esc(it.t[lang])}</h3><p>${esc((it.res||it.sub)[lang])}</p>${price}</div></a>`;
 }
 let Q="";
 const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -186,7 +213,7 @@ function catalogHtml(){
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#C2410C">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}${S.admin?`<p><button class="btn" type="button" data-newf="1">${esc(AT("newF"))}</button></p>`:""}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
@@ -196,7 +223,7 @@ function page(id){
   let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1>`;
   if(!acc){
     const items=it.lk?it.lk[lang].concat([T("lk_mail")]):it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_steps"),T("lk_mail")];
-    h+=`<img class="banner" src="${COVER}/cover_${id}_${lang}.jpg?v=2" alt="">${it.res?`<p class="res">${esc(it.res[lang])}</p>`:""}<div class="lockbox">${H?`<b class="hook">${hl(H.t,H.k)}</b><p class="sub" style="margin:6px 0 4px">${esc(H.d)}</p><p class="sub">${esc(H.s)}</p>`:`<b>${esc(it.sub[lang])}</b>`}<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
+    h+=`<img class="banner" src="${cv(it)}" alt="">${it.res?`<p class="res">${esc(it.res[lang])}</p>`:""}<div class="lockbox">${H?`<b class="hook">${hl(H.t,H.k)}</b><p class="sub" style="margin:6px 0 4px">${esc(H.d)}</p><p class="sub">${esc(H.s)}</p>`:`<b>${esc(it.sub[lang])}</b>`}<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
   }else{
     h+=`${(it.n||it.html)?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
   }
@@ -210,11 +237,21 @@ function stepsHtml(d){
 function promptsHtml(it,d){
   return `<div class="note">${esc(T("pnote"))}</div>`+(d.pr||[]).map((p,i)=>`<div class="pr"><div class="k">${esc(T("prompt"))} ${it.off+i+1}</div><p>${esc(p)}</p><button type="button" data-i="${i}">${esc(T("copy"))}</button></div>`).join("");
 }
-function detailsHtml(u){
-  if(!/^https:\/\//i.test(u))return "";
-  const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([\w-]+)/);
-  const fr=m?`<iframe src="https://drive.google.com/file/d/${m[1]}/preview" allow="autoplay;fullscreen" allowfullscreen loading="lazy"></iframe>`:"";
-  return `<h2>${esc(T("details"))}</h2>${fr}<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(T("open"))}</a>`;
+function embedOf(u){
+  let m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([\w-]+)/);
+  if(m)return "https://drive.google.com/file/d/"+m[1]+"/preview";
+  m=u.match(/youtu\.be\/([\w-]{6,15})/)||u.match(/youtube\.com\/watch\?[^#]*v=([\w-]{6,15})/);
+  if(m)return "https://www.youtube.com/embed/"+m[1];
+  return "";
+}
+function videosHtml(vs,head){
+  vs=(vs||[]).filter(v=>/^https:\/\//i.test(v.url||""));
+  if(!vs.length)return "";
+  return `<h2>${esc(head)}</h2>`+vs.map((v,i)=>{
+    const e=embedOf(v.url);
+    const ttl=(vs.length>1||v.titre)?`<h3 class="vt">${v.titre?(i+1)+". "+esc(v.titre):esc(AT("vid"))+" "+(i+1)}</h3>`:"";
+    return `${ttl}${e?`<iframe src="${esc(e)}" allow="autoplay;fullscreen" allowfullscreen loading="lazy"></iframe>`:""}<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(T("open"))}</a>`;
+  }).join("");
 }
 async function loadOfficial(id){
   try{
@@ -228,6 +265,16 @@ async function loadContent(it){
   const id=it.id,here=()=>location.hash==="#/c/"+id;
   if(!sb)return;
   loadOfficial(id);
+  if(it.custom){
+    try{
+      const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
+      const box=$("cnt"),d=$("det");if(!here())return;
+      if(box)box.remove();
+      const h=vs.data?videosHtml(vs.data,AT("vids")):"";
+      if(d)d.innerHTML=h||`<div class="note">${esc(AT("noVid"))}</div>`;
+    }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
+    return;
+  }
   if(it.html){
     try{
       const r=await sb.from("contenus_html").select("html").eq("id",id).maybeSingle();
@@ -237,9 +284,9 @@ async function loadContent(it){
       box.querySelector("iframe").srcdoc=r.data.html;
     }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
     try{
-      const l=await sb.from("liens").select("url").eq("produit_id",id).maybeSingle();
+      const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
       const d=$("det");
-      if(l.data&&l.data.url&&d&&here())d.innerHTML=detailsHtml(l.data.url);
+      if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data,T("details"));
     }catch(e){}
     return;
   }
@@ -256,13 +303,13 @@ async function loadContent(it){
     try{
       const u=await sb.storage.from("formations").createSignedUrl(id+"_"+lang+".mp4",7200);
       const v=$("vid");
-      if(u.data&&u.data.signedUrl&&v&&here())v.innerHTML=`<video controls playsinline preload="metadata" poster="${COVER}/cover_${id}_${lang}.jpg?v=2" src="${esc(u.data.signedUrl)}"></video>`;
+      if(u.data&&u.data.signedUrl&&v&&here())v.innerHTML=`<video controls playsinline preload="metadata" poster="${cv(it)}" src="${esc(u.data.signedUrl)}"></video>`;
     }catch(e){}
   }
   try{
-    const l=await sb.from("liens").select("url").eq("produit_id",id).maybeSingle();
+    const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
     const d=$("det");
-    if(l.data&&l.data.url&&d&&here())d.innerHTML=detailsHtml(l.data.url);
+    if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data,T("details"));
   }catch(e){}
 }
 function copyPrompt(b,txt){
@@ -338,21 +385,153 @@ function openAccount(){
   modal(`<h3>${esc(T("account"))}</h3><p class="sub">${esc(S.user.email)}${S.admin?" · "+esc(T("adminTag")):""}</p><p>${esc(T("myAcc"))} : <b>${esc(n)}</b></p><div class="row"><button class="btn alt" id="out" type="button">${esc(T("logout"))}</button></div>`);
   $("out").onclick=async()=>{await sb.auth.signOut();closeModal();await loadAccount();render()};
 }
-async function openAdm(id){
-  let cur="";
-  try{const l=await sb.from("liens").select("url").eq("produit_id",id).maybeSingle();if(l.data)cur=l.data.url||""}catch(e){}
-  modal(`<h3>${esc(T("admT"))}</h3><p class="sub">${esc(titleOf(id))}</p><p class="sub">${esc(T("admD"))}</p>
-  <form id="af" novalidate><label for="a_url">${esc(T("admUrl"))}</label><input id="a_url" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." value="${esc(cur)}">
-  <div class="row"><button class="btn" id="asave" type="submit">${esc(T("save"))}</button>${cur?`<button class="btn alt" id="adel" type="button">${esc(T("remove"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>`);
+/* ---------- admin : formations et videos ---------- */
+const AUI={fr:{
+newF:"➕ Ajouter une formation",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
+mgT:"Vidéos de la formation",mgD:"Ajoute plusieurs vidéos et choisis leur ordre. Seuls les clients qui ont payé (et toi) les voient.",
+vTitle:"Titre de la vidéo (facultatif)",vUrl:"Lien de la vidéo (https)",vAdd:"Ajouter la vidéo",vSave:"Enregistrer la vidéo",vCancel:"Annuler",
+vNone:"Aucune vidéo pour l'instant.",sure:"Supprimer cette vidéo ?",
+editF:"Modifier la formation",newT:"Nouvelle formation",
+fTf:"Titre (français)",fTe:"Titre (anglais, facultatif)",fRf:"Résumé (français)",fRe:"Résumé (anglais, facultatif)",fP:"Prix en dollars",fC:"Image de couverture",fCk:"Laisse vide pour garder l'image actuelle.",fCn:"Format conseillé : 16/9. L'image est affichée en entier.",fV:"Première vidéo : lien (facultatif)",fCreate:"Créer la formation",
+fNeed:"Titre, résumé et image sont obligatoires.",fPrice:"Prix invalide (entre 0,5 et 100).",fImg:"Image illisible ou trop lourde.",hide:"Masquer la formation",show:"Réafficher la formation"
+},en:{
+newF:"➕ Add a course",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
+mgT:"Course videos",mgD:"Add several videos and choose their order. Only customers who paid (and you) can see them.",
+vTitle:"Video title (optional)",vUrl:"Video link (https)",vAdd:"Add the video",vSave:"Save the video",vCancel:"Cancel",
+vNone:"No video yet.",sure:"Delete this video?",
+editF:"Edit the course",newT:"New course",
+fTf:"Title (French)",fTe:"Title (English, optional)",fRf:"Summary (French)",fRe:"Summary (English, optional)",fP:"Price in dollars",fC:"Cover image",fCk:"Leave empty to keep the current image.",fCn:"Suggested format: 16/9. The whole image is shown.",fV:"First video: link (optional)",fCreate:"Create the course",
+fNeed:"Title, summary and image are required.",fPrice:"Invalid price (between 0.5 and 100).",fImg:"Image unreadable or too heavy.",hide:"Hide the course",show:"Show the course again"
+}};
+const AT=k=>(AUI[lang][k]!==undefined?AUI[lang][k]:(AUI.fr[k]||k));
+
+async function openAdm(id,msg,editV){
+  const it=ITEMS.find(i=>i.id===id);
+  let vs=[];
+  try{const r=await sb.from("videos").select("id,titre,url,ordre").eq("produit_id",id).order("ordre").order("modifie_le");vs=r.data||[]}catch(e){}
+  const ev=editV?vs.find(v=>v.id===editV):null;
+  const rows=vs.map((v,i)=>`<li class="vrow"><span class="vn">${i+1}</span><span class="vl">${esc(v.titre||v.url.replace(/^https:\/\/(www\.)?/,""))}</span><span class="vb"><button type="button" data-vup="${v.id}" aria-label="↑"${i?"":" disabled"}>↑</button><button type="button" data-vdn="${v.id}" aria-label="↓"${i<vs.length-1?"":" disabled"}>↓</button><button type="button" data-ved="${v.id}" aria-label="✎">✎</button><button type="button" data-vrm="${v.id}" aria-label="✕">✕</button></span></li>`).join("");
+  modal(`<h3>${esc(AT("mgT"))}</h3><p class="sub">${esc(titleOf(id))}</p><p class="sub">${esc(AT("mgD"))}</p>
+  ${vs.length?`<ul class="vlist">${rows}</ul>`:`<p class="sub">${esc(AT("vNone"))}</p>`}
+  <form id="af" novalidate><label for="v_t">${esc(AT("vTitle"))}</label><input id="v_t" type="text" maxlength="120" value="${esc(ev?(ev.titre||""):"")}">
+  <label for="v_u">${esc(AT("vUrl"))}</label><input id="v_u" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." value="${esc(ev?ev.url:"")}">
+  <div class="row"><button class="btn" id="asave" type="submit">${esc(AT(ev?"vSave":"vAdd"))}</button>${ev?`<button class="btn alt" id="acan" type="button">${esc(AT("vCancel"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>
+  ${it&&it.custom?`<hr class="sep"><div class="row"><button class="btn alt" id="aedf" type="button">${esc(AT("editF"))}</button></div>`:""}`);
+  if(msg)setMsg(msg,"good");
+  const again=m=>openAdm(id,m);
   $("af").onsubmit=async e=>{
-    e.preventDefault();const u=$("a_url").value.trim();
+    e.preventDefault();
+    const u=$("v_u").value.trim(),ti=$("v_t").value.trim()||null;
     if(!/^https:\/\//i.test(u)||u.length>500)return setMsg(T("admBad"),"bad");
-    const r=await sb.from("liens").upsert({produit_id:id,url:u,modifie_par:S.user.email,modifie_le:new Date().toISOString()});
+    const row={titre:ti,url:u,modifie_par:S.user.email,modifie_le:new Date().toISOString()};
+    const r=ev?await sb.from("videos").update(row).eq("id",ev.id):await sb.from("videos").insert(Object.assign({produit_id:id,ordre:vs.length?Math.max.apply(null,vs.map(v=>v.ordre))+1:0},row));
     if(r.error)return setMsg(T("err_generic"),"bad");
-    setMsg(T("saved"),"good");render();
+    render(true);again(T("saved"));
   };
-  const d=$("adel");
-  if(d)d.onclick=async()=>{const r=await sb.from("liens").delete().eq("produit_id",id);if(r.error)return setMsg(T("err_generic"),"bad");setMsg(T("saved"),"good");closeModal();render()};
+  const mv=async(vid,d)=>{
+    const i=vs.findIndex(v=>v.id===vid),j=i+d;if(i<0||j<0||j>=vs.length)return;
+    const a=vs.slice();const x=a[i];a[i]=a[j];a[j]=x;
+    const rs=await Promise.all(a.map((v,k)=>v.ordre===k?null:sb.from("videos").update({ordre:k}).eq("id",v.id)));
+    if(rs.some(r=>r&&r.error))return setMsg(T("err_generic"),"bad");
+    render(true);again();
+  };
+  const m=$("modal");
+  m.querySelectorAll("[data-vup]").forEach(b=>b.onclick=()=>mv(b.dataset.vup,-1));
+  m.querySelectorAll("[data-vdn]").forEach(b=>b.onclick=()=>mv(b.dataset.vdn,1));
+  m.querySelectorAll("[data-ved]").forEach(b=>b.onclick=()=>openAdm(id,null,b.dataset.ved));
+  m.querySelectorAll("[data-vrm]").forEach(b=>b.onclick=async()=>{
+    if(!window.confirm(AT("sure")))return;
+    const r=await sb.from("videos").delete().eq("id",b.dataset.vrm);
+    if(r.error)return setMsg(T("err_generic"),"bad");
+    render(true);again(T("saved"));
+  });
+  const c=$("acan");if(c)c.onclick=()=>again();
+  const f=$("aedf");if(f)f.onclick=()=>openFormEdit(id);
+}
+
+function coverBlob(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=async()=>{
+    try{
+      const W=1280,H=720,c=document.createElement("canvas");c.width=W;c.height=H;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+      const r=Math.min(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
+      x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+      let q=.85,b=null;
+      for(let i=0;i<6;i++){b=await new Promise(o=>c.toBlob(o,"image/jpeg",q));if(b&&b.size<=950000)break;q-=.12}
+      URL.revokeObjectURL(u);
+      if(b&&b.size<=1000000)res(b);else rej(new Error("big"));
+    }catch(e){rej(e)}
+  };
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};
+  im.src=u;
+})}
+function slugOf(t){
+  let b=String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,16);
+  if(b.length<3)b="formation";
+  if(b==="pack"||ITEMS.some(i=>i.id===b))b=b.slice(0,16)+String(Math.floor(1000+Math.random()*9000));
+  return b;
+}
+function openFormEdit(id){
+  const it=id?ITEMS.find(i=>i.id===id):null;
+  const t=it?it.t:{fr:"",en:""},m=it?(it.res||it.sub):{fr:"",en:""};
+  const pr=it&&S.prix[id]?S.prix[id].usd:1.7;
+  modal(`<h3>${esc(AT(it?"editF":"newT"))}</h3>
+  <form id="ff" novalidate>
+  <label for="f_tf">${esc(AT("fTf"))}</label><input id="f_tf" type="text" maxlength="80" value="${esc(t.fr)}">
+  <label for="f_te">${esc(AT("fTe"))}</label><input id="f_te" type="text" maxlength="80" value="${esc(it&&t.en!==t.fr?t.en:"")}">
+  <label for="f_rf">${esc(AT("fRf"))}</label><textarea id="f_rf" maxlength="400" rows="3">${esc(m.fr)}</textarea>
+  <label for="f_re">${esc(AT("fRe"))}</label><textarea id="f_re" maxlength="400" rows="3">${esc(it&&m.en!==m.fr?m.en:"")}</textarea>
+  <label for="f_p">${esc(AT("fP"))}</label><input id="f_p" type="text" inputmode="decimal" maxlength="6" value="${esc(String(pr).replace(".",lang==="fr"?",":"."))}">
+  <label for="f_c">${esc(AT("fC"))}</label><input id="f_c" type="file" accept="image/*"><p class="sub" style="margin:4px 0 0">${esc(AT(it?"fCk":"fCn"))}</p>
+  ${it?"":`<label for="f_v">${esc(AT("fV"))}</label><input id="f_v" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/...">`}
+  <div class="row"><button class="btn" id="fsave" type="submit">${esc(AT(it?"vSave":"fCreate"))}</button>${it?`<button class="btn alt" id="fhide" type="button">${esc(AT(it.off?"show":"hide"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>`);
+  $("ff").onsubmit=async e=>{
+    e.preventDefault();
+    const btn=$("fsave");btn.disabled=true;
+    try{
+      const tf=$("f_tf").value.trim(),te=$("f_te").value.trim()||tf,rf=$("f_rf").value.trim(),re=$("f_re").value.trim()||rf;
+      const usd=parseFloat($("f_p").value.replace(",","."));
+      const file=$("f_c").files[0],vurl=it?"":$("f_v").value.trim();
+      if(!tf||!rf||(!it&&!file))return setMsg(AT("fNeed"),"bad");
+      if(!(usd>=0.5&&usd<=100))return setMsg(AT("fPrice"),"bad");
+      if(vurl&&(!/^https:\/\//i.test(vurl)||vurl.length>500))return setMsg(T("admBad"),"bad");
+      let blob=null;
+      if(file){try{blob=await coverBlob(file)}catch(x){return setMsg(AT("fImg"),"bad")}}
+      const fid=it?id:slugOf(tf),xof=Math.round(usd*600);
+      if(blob){
+        for(const l of ["fr","en"]){
+          const u=await sb.storage.from("covers").upload("cover_"+fid+"_"+l+".jpg",blob,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});
+          if(u.error)return setMsg(T("err_generic"),"bad");
+        }
+      }
+      const fields={titre:{fr:tf,en:te},resume:{fr:rf,en:re},maj_le:new Date().toISOString()};
+      if(it){
+        const a=await sb.from("formations_perso").update(fields).eq("id",fid);
+        if(a.error)return setMsg(T("err_generic"),"bad");
+        const b=await sb.from("produits").update({prix_usd:usd,prix_xof:xof}).eq("id",fid);
+        if(b.error)return setMsg(T("err_generic"),"bad");
+      }else{
+        const a=await sb.from("formations_perso").insert(Object.assign({id:fid},fields));
+        if(a.error)return setMsg(T("err_generic"),"bad");
+        const b=await sb.from("produits").insert({id:fid,prix_usd:usd,prix_xof:xof,actif:true});
+        if(b.error){await sb.from("formations_perso").delete().eq("id",fid);return setMsg(T("err_generic"),"bad")}
+        if(vurl)await sb.from("videos").insert({produit_id:fid,titre:null,url:vurl,ordre:0,modifie_par:S.user.email});
+      }
+      await Promise.all([loadPrices(),loadCustom()]);
+      closeModal();
+      if(!it&&location.hash!=="#/c/"+fid)location.hash="#/c/"+fid;else render(true);
+    }catch(x){setMsg(T("err_generic"),"bad")}
+    finally{btn.disabled=false}
+  };
+  const h=$("fhide");
+  if(h)h.onclick=async()=>{
+    const on=!!it.off;
+    const a=await sb.from("formations_perso").update({actif:on,maj_le:new Date().toISOString()}).eq("id",id);
+    const b=await sb.from("produits").update({actif:on}).eq("id",id);
+    if(a.error||b.error)return setMsg(T("err_generic"),"bad");
+    await Promise.all([loadPrices(),loadCustom()]);closeModal();render(true);
+  };
 }
 
 /* ---------- retour de paiement ---------- */
@@ -629,6 +808,7 @@ function render(keep){
 document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
+  const nf=t.closest("[data-newf]");if(nf){e.preventDefault();openFormEdit(null);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
   const ib=t.closest("[data-install]");if(ib){doInstall();return}
   const dl=t.closest("[data-dl]");if(dl){downloadLogo(dl.dataset.dl);return}
@@ -642,7 +822,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="q"){Q=e.target
 window.addEventListener("hashchange",render);
 (async()=>{
   render();
-  await Promise.all([loadPrices(),loadAccount()]);
+  await Promise.all([loadPrices(),loadAccount(),loadCustom()]);
   render();
   if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
   handleReturn();
