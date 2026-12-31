@@ -244,14 +244,20 @@ function embedOf(u){
   if(m)return "https://www.youtube.com/embed/"+m[1];
   return "";
 }
-function videosHtml(vs,head){
+function videosHtml(vs){
   vs=(vs||[]).filter(v=>/^https:\/\//i.test(v.url||""));
   if(!vs.length)return "";
-  return `<h2>${esc(head)}</h2>`+vs.map((v,i)=>{
-    const e=embedOf(v.url);
-    const ttl=(vs.length>1||v.titre)?`<h3 class="vt">${v.titre?(i+1)+". "+esc(v.titre):esc(AT("vid"))+" "+(i+1)}</h3>`:"";
-    return `${ttl}${e?`<iframe src="${esc(e)}" allow="autoplay;fullscreen" allowfullscreen loading="lazy"></iframe>`:""}<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(T("open"))}</a>`;
+  return vs.map((v,i)=>{
+    const ttl=(vs.length>1||v.titre)?`<h3 class="vt">${v.titre?(vs.length>1?(i+1)+". ":"")+esc(v.titre):esc(AT("vid"))+" "+(i+1)}</h3>`:"";
+    return `${ttl}<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(AT("full"))}</a>`;
   }).join("");
+}
+async function loadPreview(it,here){
+  const v=$("vid");if(!v)return;
+  let url=null;
+  try{for(const l of [lang,"fr"]){const u=await sb.storage.from("formations").createSignedUrl(it.id+"_"+l+".mp4",7200);if(u.data&&u.data.signedUrl){url=u.data.signedUrl;break}}}catch(e){}
+  if(!here())return;
+  v.innerHTML=url?`<video controls playsinline preload="metadata" poster="${cv(it)}" src="${esc(url)}"></video>`:`<img class="banner" src="${cv(it)}" alt="">`;
 }
 async function loadOfficial(id){
   try{
@@ -270,8 +276,9 @@ async function loadContent(it){
       const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
       const box=$("cnt"),d=$("det");if(!here())return;
       if(box)box.remove();
-      const h=vs.data?videosHtml(vs.data,AT("vids")):"";
-      if(d)d.innerHTML=h||`<div class="note">${esc(AT("noVid"))}</div>`;
+      loadPreview(it,here);
+      const h=vs.data?videosHtml(vs.data):"";
+      if(d)d.innerHTML=h;
     }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
     return;
   }
@@ -286,7 +293,7 @@ async function loadContent(it){
     try{
       const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
       const d=$("det");
-      if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data,T("details"));
+      if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data);
     }catch(e){}
     return;
   }
@@ -299,17 +306,11 @@ async function loadContent(it){
     box.className="";box.innerHTML=it.n?promptsHtml(it,d):stepsHtml(d);
     box.querySelectorAll(".pr button").forEach(b=>b.onclick=()=>copyPrompt(b,d.pr[+b.dataset.i]));
   }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
-  if(!it.n){
-    try{
-      const u=await sb.storage.from("formations").createSignedUrl(id+"_"+lang+".mp4",7200);
-      const v=$("vid");
-      if(u.data&&u.data.signedUrl&&v&&here())v.innerHTML=`<video controls playsinline preload="metadata" poster="${cv(it)}" src="${esc(u.data.signedUrl)}"></video>`;
-    }catch(e){}
-  }
+  if(!it.n)await loadPreview(it,here);
   try{
     const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
     const d=$("det");
-    if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data,T("details"));
+    if(vs.data&&d&&here())d.innerHTML=videosHtml(vs.data);
   }catch(e){}
 }
 function copyPrompt(b,txt){
@@ -387,7 +388,7 @@ function openAccount(){
 }
 /* ---------- admin : formations et videos ---------- */
 const AUI={fr:{
-newF:"➕ Ajouter une formation",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
+newF:"➕ Ajouter une formation",full:"Formation complète ici",vFile:"Vidéo depuis ta galerie (le site garde 1 min 30)",vFileBtn:"Remplacer la vidéo",vPrep:"Préparation de la vidéo… garde cet écran ouvert.",vErr:"Vidéo impossible à préparer. Essaie une autre vidéo.",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
 mgT:"Vidéos de la formation",mgD:"Ajoute plusieurs vidéos et choisis leur ordre. Seuls les clients qui ont payé (et toi) les voient.",
 vTitle:"Titre de la vidéo (facultatif)",vUrl:"Lien de la vidéo (https)",vAdd:"Ajouter la vidéo",vSave:"Enregistrer la vidéo",vCancel:"Annuler",
 vNone:"Aucune vidéo pour l'instant.",sure:"Supprimer cette vidéo ?",
@@ -395,7 +396,7 @@ editF:"Modifier la formation",newT:"Nouvelle formation",
 fTf:"Titre (français)",fTe:"Titre (anglais, facultatif)",fRf:"Résumé (français)",fRe:"Résumé (anglais, facultatif)",fP:"Prix en dollars",fC:"Image de couverture",fCk:"Laisse vide pour garder l'image actuelle.",fCn:"Format conseillé : 16/9. L'image est affichée en entier.",fV:"Première vidéo : lien (facultatif)",fCreate:"Créer la formation",
 fNeed:"Titre, résumé et image sont obligatoires.",fPrice:"Prix invalide (entre 0,5 et 100).",fImg:"Image illisible ou trop lourde.",hide:"Masquer la formation",show:"Réafficher la formation"
 },en:{
-newF:"➕ Add a course",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
+newF:"➕ Add a course",full:"Full course here",vFile:"Video from your gallery (the site keeps 1 min 30)",vFileBtn:"Replace the video",vPrep:"Preparing the video… keep this screen open.",vErr:"Could not prepare the video. Try another one.",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
 mgT:"Course videos",mgD:"Add several videos and choose their order. Only customers who paid (and you) can see them.",
 vTitle:"Video title (optional)",vUrl:"Video link (https)",vAdd:"Add the video",vSave:"Save the video",vCancel:"Cancel",
 vNone:"No video yet.",sure:"Delete this video?",
@@ -416,6 +417,7 @@ async function openAdm(id,msg,editV){
   <form id="af" novalidate><label for="v_t">${esc(AT("vTitle"))}</label><input id="v_t" type="text" maxlength="120" value="${esc(ev?(ev.titre||""):"")}">
   <label for="v_u">${esc(AT("vUrl"))}</label><input id="v_u" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." value="${esc(ev?ev.url:"")}">
   <div class="row"><button class="btn" id="asave" type="submit">${esc(AT(ev?"vSave":"vAdd"))}</button>${ev?`<button class="btn alt" id="acan" type="button">${esc(AT("vCancel"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>
+  ${it&&!it.n&&!it.html?`<hr class="sep"><label for="v_f">${esc(AT("vFile"))}</label><input id="v_f" type="file" accept="video/*"><div class="row"><button class="btn alt" id="vfsave" type="button">${esc(AT("vFileBtn"))}</button></div>`:""}
   ${it&&it.custom?`<hr class="sep"><div class="row"><button class="btn alt" id="aedf" type="button">${esc(AT("editF"))}</button></div>`:""}`);
   if(msg)setMsg(msg,"good");
   const again=m=>openAdm(id,m);
@@ -446,9 +448,46 @@ async function openAdm(id,msg,editV){
     render(true);again(T("saved"));
   });
   const c=$("acan");if(c)c.onclick=()=>again();
+  const vf=$("vfsave");
+  if(vf)vf.onclick=async()=>{
+    const file=$("v_f").files[0];if(!file)return;
+    vf.disabled=true;
+    try{await putVideo(id,file);render(true);again(T("saved"))}
+    catch(x){setMsg(AT("vErr"),"bad");vf.disabled=false}
+  };
   const f=$("aedf");if(f)f.onclick=()=>openFormEdit(id);
 }
 
+function trimVideo(file,prog){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.preload="auto";
+  const fail=e=>{URL.revokeObjectURL(url);rej(e||new Error("vid"))};
+  v.onerror=()=>fail();
+  v.onloadedmetadata=()=>{
+    const dur=Math.min(90,v.duration||90);
+    if(v.duration&&v.duration<=92&&file.size<=45e6){URL.revokeObjectURL(url);return res(file)}
+    if(!window.MediaRecorder)return fail();
+    let st;try{st=v.captureStream?v.captureStream():v.mozCaptureStream()}catch(e){return fail(e)}
+    const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+    const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    let rec;try{rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:1500000}:{videoBitsPerSecond:1500000})}catch(e){return fail(e)}
+    const ch=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    rec.onstop=()=>{URL.revokeObjectURL(url);v.pause();const b=new Blob(ch,{type:(rec.mimeType||mt||"video/webm").split(";")[0]});b.size>0&&b.size<48e6?res(b):rej(new Error("size"))};
+    v.ontimeupdate=()=>{if(prog)prog(Math.min(100,Math.round(v.currentTime/dur*100)));if(v.currentTime>=dur&&rec.state==="recording")rec.stop()};
+    v.onended=()=>{if(rec.state==="recording")rec.stop()};
+    rec.start(1000);
+    v.play().catch(fail);
+  };
+  v.src=url;
+})}
+async function putVideo(fid,file){
+  const b=await trimVideo(file,p=>setMsg(AT("vPrep")+" "+p+" %"));
+  for(const l of ["fr","en"]){
+    const u=await sb.storage.from("formations").upload(fid+"_"+l+".mp4",b,{upsert:true,contentType:b.type||"video/mp4"});
+    if(u.error)throw u.error;
+  }
+}
 function coverBlob(file){return new Promise((res,rej)=>{
   const u=URL.createObjectURL(file),im=new Image();
   im.onload=async()=>{
@@ -484,6 +523,7 @@ function openFormEdit(id){
   <label for="f_re">${esc(AT("fRe"))}</label><textarea id="f_re" maxlength="400" rows="3">${esc(it&&m.en!==m.fr?m.en:"")}</textarea>
   <label for="f_p">${esc(AT("fP"))}</label><input id="f_p" type="text" inputmode="decimal" maxlength="6" value="${esc(String(pr).replace(".",lang==="fr"?",":"."))}">
   <label for="f_c">${esc(AT("fC"))}</label><input id="f_c" type="file" accept="image/*"><p class="sub" style="margin:4px 0 0">${esc(AT(it?"fCk":"fCn"))}</p>
+  <label for="f_vf">${esc(AT("vFile"))}</label><input id="f_vf" type="file" accept="video/*">
   ${it?"":`<label for="f_v">${esc(AT("fV"))}</label><input id="f_v" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/...">`}
   <div class="row"><button class="btn" id="fsave" type="submit">${esc(AT(it?"vSave":"fCreate"))}</button>${it?`<button class="btn alt" id="fhide" type="button">${esc(AT(it.off?"show":"hide"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>`);
   $("ff").onsubmit=async e=>{
@@ -492,7 +532,7 @@ function openFormEdit(id){
     try{
       const tf=$("f_tf").value.trim(),te=$("f_te").value.trim()||tf,rf=$("f_rf").value.trim(),re=$("f_re").value.trim()||rf;
       const usd=parseFloat($("f_p").value.replace(",","."));
-      const file=$("f_c").files[0],vurl=it?"":$("f_v").value.trim();
+      const vfile=$("f_vf").files[0],file=$("f_c").files[0],vurl=it?"":$("f_v").value.trim();
       if(!tf||!rf||(!it&&!file))return setMsg(AT("fNeed"),"bad");
       if(!(usd>=0.5&&usd<=100))return setMsg(AT("fPrice"),"bad");
       if(vurl&&(!/^https:\/\//i.test(vurl)||vurl.length>500))return setMsg(T("admBad"),"bad");
@@ -505,6 +545,7 @@ function openFormEdit(id){
           if(u.error)return setMsg(T("err_generic"),"bad");
         }
       }
+      if(vfile){try{await putVideo(fid,vfile)}catch(x){return setMsg(AT("vErr"),"bad")}}
       const fields={titre:{fr:tf,en:te},resume:{fr:rf,en:re},maj_le:new Date().toISOString()};
       if(it){
         const a=await sb.from("formations_perso").update(fields).eq("id",fid);
