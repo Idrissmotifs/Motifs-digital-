@@ -579,7 +579,7 @@ function openFormEdit(id){
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /* ---------- publicite ---------- */
 const PUI={fr:{
-search:"Rechercher une formation ou un prompt",noRes:"Aucun résultat. Essaie un autre mot.",myForm:"Mes formations",myFormD:"Tes formations débloquées.",adT:"Booster Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",mine:"Mes campagnes",adm:"Gestion pub",
+search:"Rechercher une formation ou un prompt",noRes:"Aucun résultat. Essaie un autre mot.",myForm:"Mes formations",myFormD:"Tes formations débloquées.",adT:"Booster Facebook et Instagram",adD:"Fais voir ta publication, ton profil ou ton site à plus de monde, dans le pays de ton choix.",adBtn:"Voir les offres",soon:"Service indisponible : en attente de confirmation et d'autorisation de Meta.",mine:"Mes campagnes",adm:"Gestion pub",
 pt:"Booster ta page",meta:"Campagnes lancées avec l'autorisation de Meta, via son API officielle.",pd:"Choisis une offre, indique ton lien et ton pays, puis paie. Ta campagne est lancée après vérification.",
 days:"jours",choose:"Choisir",back:"← Retour",
 note:"Important : nous ne vendons ni faux abonnés, ni fausses vues, et nous ne promettons aucun résultat chiffré. Le budget indiqué sert à diffuser ta publicité auprès de vraies personnes ; les résultats dépendent de ton contenu et de ton audience. Nous ne te demandons jamais ton mot de passe Facebook ou Instagram.",
@@ -595,7 +595,7 @@ admO:"Commandes",admF:"Offres et prix",meta:"ID campagne Meta",notes:"Notes",sav
 denied:"Accès réservé à l'administrateur.",loading:"Chargement…",
 S:{attente_paiement:"En attente de paiement",paiement_echoue:"Paiement échoué",paiement_confirme:"Paiement confirmé",traitement:"En traitement",autorisation_manquante:"Autorisation manquante",campagne_creation:"Création de la campagne",en_examen:"En examen par la plateforme",active:"Active",en_pause:"En pause",terminee:"Terminée",echec:"Échec",revue_manuelle:"Paiement confirmé, en vérification",remboursement_demande:"Remboursement demandé",rembourse:"Remboursé",doublon_a_rembourser:"Paiement en double : remboursement à faire"}},
 en:{
-search:"Search a course or a prompt",noRes:"No results. Try another word.",myForm:"My courses",myFormD:"Your unlocked courses.",adT:"Boost Facebook and Instagram",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",mine:"My campaigns",adm:"Ads admin",
+search:"Search a course or a prompt",noRes:"No results. Try another word.",myForm:"My courses",myFormD:"Your unlocked courses.",adT:"Boost Facebook and Instagram",adD:"Show your post, profile or website to more people, in the country of your choice.",adBtn:"See offers",soon:"Service unavailable: awaiting confirmation and authorization from Meta.",mine:"My campaigns",adm:"Ads admin",
 pt:"Boost your page",meta:"Campaigns launched with Meta's authorization, through its official API.",pd:"Pick an offer, give your link and country, then pay. Your campaign starts after review.",
 days:"days",choose:"Choose",back:"← Back",
 note:"Important: we do not sell fake followers or fake views, and we promise no specific results. The budget shown is used to show your ad to real people; results depend on your content and audience. We never ask for your Facebook or Instagram password.",
@@ -614,6 +614,8 @@ const P=k=>(PUI[lang][k]!==undefined?PUI[lang][k]:(PUI.fr[k]||k));
 const PS=s=>(PUI[lang].S[s]||s);
 const FN=u=>{const o=u||{};return o[lang]||o.fr||""};
 let PUB=null;
+const BOOST={open:false};
+async function loadBoost(){if(!sb)return;try{const r=await sb.from("reglages_site").select("valeur").eq("cle","booster_ouvert").maybeSingle();BOOST.open=!!(r.data&&r.data.valeur==="oui")}catch(e){BOOST.open=false}}
 async function loadPub(){
   if(PUB||!sb)return PUB;
   try{
@@ -629,10 +631,10 @@ function adBanner(){
   return `<div class="pack"><div><b>${esc(P("adT"))}</b><p>${esc(P("adD"))}</p></div><div class="row"><a class="btn" href="#/pub">${esc(P("adBtn"))}</a><a class="btn alt" href="#/pub/mes">${esc(P("mine"))}</a>${S.admin?`<a class="btn alt" href="#/pub/admin">${esc(P("adm"))}</a>`:""}</div></div>`;
 }
 async function pubOffers(el){
-  const d=await loadPub();
+  const d=await loadPub();await loadBoost();
   const sv=d.services.filter(s=>s.actif);
   el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("pt"))}</h2><img class="banner" src="${SB_URL}/storage/v1/object/public/covers/boost_facebook.jpg?v=1" alt=""><p class="sub" style="margin:2px 0 10px;font-weight:600">${esc(P("meta"))}</p><p class="cd">${esc(P("pd"))}</p>`+
-   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join("")}</div>`).join(""); 
+   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${BOOST.open?d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join(""):`<p class="sub" style="font-weight:600">${esc(P("soon"))}</p>`}</div>`).join(""); 
 }
 /* ---------- connexion Facebook (chemin 2) ---------- */
 const FBU={fr:{btn:"Se connecter avec Facebook",why:"Tu choisis ta Page et ta publication directement sur Facebook. Nous n'avons jamais ton mot de passe : l'accès se limite à la publicité, et tu peux le retirer quand tu veux dans tes paramètres Facebook.",t:"Choisis ta Page",tp:"Choisis la publication à promouvoir",none:"Aucune publication trouvée sur cette Page.",nopages:"Aucune Page trouvée sur ce compte Facebook. Il faut être administrateur d'une Page.",cancel:"Connexion annulée.",err:"Connexion Facebook impossible. Réessaie.",sel:"Publication choisie",chg:"Changer de publication",load:"Chargement…",need:"Connecte-toi avec Facebook pour choisir ta publication."},en:{btn:"Log in with Facebook",why:"You pick your Page and your post directly on Facebook. We never get your password: access is limited to advertising, and you can remove it any time in your Facebook settings.",t:"Pick your Page",tp:"Pick the post to promote",none:"No post found on this Page.",nopages:"No Page found on this Facebook account. You must be an admin of a Page.",cancel:"Login cancelled.",err:"Facebook login failed. Please try again.",sel:"Selected post",chg:"Change post",load:"Loading…",need:"Log in with Facebook to pick your post."}};
@@ -681,6 +683,7 @@ async function fbPickPost(fid,pageId){
   });
 }
 function openPubForm(fid){
+  if(!BOOST.open)return;
   const f=(PUB&&PUB.forfaits.find(x=>x.id===fid));if(!f)return;
   const s=PUB.services.find(x=>x.id===f.service_id)||{};
   const em=S.user?esc(S.user.email):"";
