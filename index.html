@@ -139,7 +139,7 @@ const T=k=>(UI[lang][k]!==undefined?UI[lang][k]:(UI.fr[k]||k));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-const S={user:null,admin:false,acces:new Set(),prix:{},hook:{}};
+const S={user:null,admin:false,acces:new Set(),prix:{},hook:{},support:""};
 
 function fmtUsd(n){const v=(n%1===0)?String(n):n.toFixed(2);return lang==="fr"?v.replace(".",",")+" $":"$"+v}
 function fmtXof(n){return n.toLocaleString(lang==="fr"?"fr-FR":"en-US")+" XOF"}
@@ -388,7 +388,7 @@ function openAccount(){
 }
 /* ---------- admin : formations et videos ---------- */
 const AUI={fr:{
-newF:"➕ Ajouter une formation",full:"Formation complète ici",vFile:"Vidéo depuis ta galerie (le site garde 1 min 30)",vFileBtn:"Remplacer la vidéo",vPrep:"Préparation de la vidéo… garde cet écran ouvert.",vErr:"Vidéo impossible à préparer. Essaie une autre vidéo.",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
+newF:"➕ Ajouter une formation",priv:"Confidentialité",sup:"Support WhatsApp :",supT:"Numéro de support",supD:"Ce numéro s'affiche en bas du site. Pour un lien WhatsApp cliquable, écris-le avec l'indicatif du pays (ex. +226 56 86 43 99).",supL:"Numéro WhatsApp",supBad:"Numéro invalide.",full:"Formation complète ici",vFile:"Vidéo depuis ta galerie (le site garde 1 min 30)",vFileBtn:"Remplacer la vidéo",vPrep:"Préparation de la vidéo… garde cet écran ouvert.",vErr:"Vidéo impossible à préparer. Essaie une autre vidéo.",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
 mgT:"Vidéos de la formation",mgD:"Ajoute plusieurs vidéos et choisis leur ordre. Seuls les clients qui ont payé (et toi) les voient.",
 vTitle:"Titre de la vidéo (facultatif)",vUrl:"Lien de la vidéo (https)",vAdd:"Ajouter la vidéo",vSave:"Enregistrer la vidéo",vCancel:"Annuler",
 vNone:"Aucune vidéo pour l'instant.",sure:"Supprimer cette vidéo ?",
@@ -396,7 +396,7 @@ editF:"Modifier la formation",newT:"Nouvelle formation",
 fTf:"Titre (français)",fTe:"Titre (anglais, facultatif)",fRf:"Résumé (français)",fRe:"Résumé (anglais, facultatif)",fP:"Prix en dollars",fC:"Image de couverture",fCk:"Laisse vide pour garder l'image actuelle.",fCn:"Format conseillé : 16/9. L'image est affichée en entier.",fV:"Première vidéo : lien (facultatif)",fCreate:"Créer la formation",
 fNeed:"Titre, résumé et image sont obligatoires.",fPrice:"Prix invalide (entre 0,5 et 100).",fImg:"Image illisible ou trop lourde.",hide:"Masquer la formation",show:"Réafficher la formation"
 },en:{
-newF:"➕ Add a course",full:"Full course here",vFile:"Video from your gallery (the site keeps 1 min 30)",vFileBtn:"Replace the video",vPrep:"Preparing the video… keep this screen open.",vErr:"Could not prepare the video. Try another one.",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
+newF:"➕ Add a course",priv:"Privacy",sup:"WhatsApp support:",supT:"Support number",supD:"This number appears at the bottom of the site. For a clickable WhatsApp link, write it with the country code (e.g. +226 56 86 43 99).",supL:"WhatsApp number",supBad:"Invalid number.",full:"Full course here",vFile:"Video from your gallery (the site keeps 1 min 30)",vFileBtn:"Replace the video",vPrep:"Preparing the video… keep this screen open.",vErr:"Could not prepare the video. Try another one.",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
 mgT:"Course videos",mgD:"Add several videos and choose their order. Only customers who paid (and you) can see them.",
 vTitle:"Video title (optional)",vUrl:"Video link (https)",vAdd:"Add the video",vSave:"Save the video",vCancel:"Cancel",
 vNone:"No video yet.",sure:"Delete this video?",
@@ -798,7 +798,50 @@ function downloadLogo(kind){
   img.onload=()=>{const c=document.createElement("canvas");c.width=(full?520:128)*sc;c.height=128*sc;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(b)saveBlob(b,full?"motifs-digital-logo.png":"motifs-digital-icone.png")},"image/png")};
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
-function footHtml(){return "© Motifs Digital"}
+function waLink(n){const d=String(n||"").replace(/\D/g,"");return d.length>=10?"https://wa.me/"+d:""}
+function footHtml(){
+  const n=S.support||"",l=waLink(n);
+  const sup=n?` · ${esc(AT("sup"))} ${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`:esc(n)}`:"";
+  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup}${S.admin?` · <a href="#" data-sup="1">⚙</a>`:""}`;
+}
+async function loadSite(){
+  if(!sb)return;
+  try{const r=await sb.from("reglages_site").select("cle,valeur").eq("cle","support_whatsapp");if(r.data&&r.data[0])S.support=r.data[0].valeur}catch(e){}
+}
+function openSupport(){
+  modal(`<h3>${esc(AT("supT"))}</h3><p class="sub">${esc(AT("supD"))}</p><form id="sf" novalidate><label for="s_n">${esc(AT("supL"))}</label><input id="s_n" type="text" inputmode="tel" maxlength="30" value="${esc(S.support||"")}"><div class="row"><button class="btn" type="submit">${esc(T("save"))}</button></div><div class="msg" id="fmsg"></div></form>`);
+  $("sf").onsubmit=async e=>{
+    e.preventDefault();const v=$("s_n").value.trim();
+    if(!/^[+0-9 ()-]{6,30}$/.test(v))return setMsg(AT("supBad"),"bad");
+    const r=await sb.from("reglages_site").upsert({cle:"support_whatsapp",valeur:v,maj_le:new Date().toISOString()});
+    if(r.error)return setMsg(T("err_generic"),"bad");
+    S.support=v;closeModal();render(true);
+  };
+}
+const PRIV={fr:{t:"Politique de confidentialité",u:"Dernière mise à jour : décembre 2026",s:[
+["Qui sommes-nous","Motifs Digital (https://motifs-digital.tech) propose des formations en ligne sur les outils d'intelligence artificielle et un service de promotion de publications (Booster). Contact : contact@motifs-digital.tech."],
+["Données que nous collectons","Quand tu achètes une formation : prénom, nom, adresse e-mail et numéro de téléphone. Quand tu commandes un Booster : l'adresse e-mail, le lien à promouvoir, le pays visé et l'offre choisie. Nous ne voyons ni ne gardons jamais tes données de carte ou de Mobile Money : le paiement est traité par notre prestataire SasPay."],
+["Pourquoi nous les utilisons","Pour traiter ta commande, te donner accès à ta formation (par lien de connexion envoyé par e-mail), t'envoyer les e-mails liés à ta commande, lancer ta campagne Booster et te répondre si tu contactes le support."],
+["Publicité Meta","Pour le Booster, nous créons une campagne sur Facebook avec l'API officielle de Meta, avec ton lien et le pays choisi. Nous n'accédons jamais à ton compte Facebook ou Instagram personnel et nous ne te demandons jamais de mot de passe."],
+["Avec qui nous partageons","Uniquement avec les services nécessaires au fonctionnement du site : SasPay (paiement), Supabase (hébergement des données), Mailjet (envoi des e-mails) et Meta (diffusion de la publicité du Booster). Nous ne vendons jamais tes données."],
+["Durée de conservation","Tes données sont gardées le temps nécessaire pour te donner accès à ta formation, justifier tes commandes et respecter nos obligations. Tu peux demander leur suppression à tout moment."],
+["Tes droits et suppression des données","Tu peux demander à voir, corriger ou supprimer tes données. Écris à contact@motifs-digital.tech depuis l'adresse e-mail utilisée pour ta commande, ou contacte le support WhatsApp indiqué en bas de page. Nous répondons rapidement."],
+["Sécurité","Les contenus payants sont protégés : ils ne sont visibles que pour les clients qui ont payé. Les connexions au site sont chiffrées (HTTPS)."],
+["Modifications","Cette page peut être mise à jour. La date en haut indique la dernière version."]]},
+en:{t:"Privacy policy",u:"Last updated: December 2026",s:[
+["Who we are","Motifs Digital (https://motifs-digital.tech) offers online courses on artificial intelligence tools and a post promotion service (Booster). Contact: contact@motifs-digital.tech."],
+["Data we collect","When you buy a course: first name, last name, email address and phone number. When you order a Booster: your email address, the link to promote, the target country and the chosen offer. We never see or keep your card or Mobile Money details: payment is handled by our provider SasPay."],
+["Why we use it","To process your order, give you access to your course (through a login link sent by email), send you emails about your order, launch your Booster campaign and answer you if you contact support."],
+["Meta advertising","For the Booster, we create a campaign on Facebook through Meta's official API, using your link and the chosen country. We never access your personal Facebook or Instagram account and never ask for your password."],
+["Who we share it with","Only with the services needed to run the site: SasPay (payment), Supabase (data hosting), Mailjet (email delivery) and Meta (delivery of Booster ads). We never sell your data."],
+["How long we keep it","Your data is kept as long as needed to give you access to your course, justify your orders and meet our obligations. You can ask for its deletion at any time."],
+["Your rights and data deletion","You can ask to see, correct or delete your data. Write to contact@motifs-digital.tech from the email address used for your order, or contact the WhatsApp support shown at the bottom of the page. We reply quickly."],
+["Security","Paid content is protected: only customers who paid can see it. Connections to the site are encrypted (HTTPS)."],
+["Changes","This page may be updated. The date above shows the latest version."]]}};
+function privHtml(){
+  const d=PRIV[lang];
+  return `<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1>${esc(d.t)}</h1><p class="sub">${esc(d.u)}</p>`+d.s.map(x=>`<h2>${esc(x[0])}</h2><p>${esc(x[1])}</p>`).join("");
+}
 
 /* ---------- installation (application) ---------- */
 let DEFER=null;
@@ -841,6 +884,7 @@ function render(keep){
   $("me").textContent=S.user?"👤 "+S.user.email:T("login");
   const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
   if(pubRoute()){$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
+  if(location.hash==="#/confidentialite"){$("app").innerHTML=privHtml();$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
   $("app").innerHTML=m?page(m[1]):home();
   if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
   $("foot").innerHTML=footHtml();
@@ -849,6 +893,7 @@ function render(keep){
 document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
+  const sp=t.closest("[data-sup]");if(sp){e.preventDefault();openSupport();return}
   const nf=t.closest("[data-newf]");if(nf){e.preventDefault();openFormEdit(null);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
   const ib=t.closest("[data-install]");if(ib){doInstall();return}
@@ -863,7 +908,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="q"){Q=e.target
 window.addEventListener("hashchange",render);
 (async()=>{
   render();
-  await Promise.all([loadPrices(),loadAccount(),loadCustom()]);
+  await Promise.all([loadPrices(),loadAccount(),loadCustom(),loadSite()]);
   render();
   if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
   handleReturn();
