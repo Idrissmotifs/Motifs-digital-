@@ -634,13 +634,61 @@ async function pubOffers(el){
   el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("pt"))}</h2><img class="banner" src="${SB_URL}/storage/v1/object/public/covers/boost_facebook.jpg?v=1" alt=""><p class="sub" style="margin:2px 0 10px;font-weight:600">${esc(P("meta"))}</p><p class="cd">${esc(P("pd"))}</p>`+
    sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join("")}</div>`).join(""); 
 }
+/* ---------- connexion Facebook (chemin 2) ---------- */
+const FBU={fr:{btn:"Se connecter avec Facebook",why:"Tu choisis ta Page et ta publication directement sur Facebook. Nous n'avons jamais ton mot de passe : l'accès se limite à la publicité, et tu peux le retirer quand tu veux dans tes paramètres Facebook.",t:"Choisis ta Page",tp:"Choisis la publication à promouvoir",none:"Aucune publication trouvée sur cette Page.",nopages:"Aucune Page trouvée sur ce compte Facebook. Il faut être administrateur d'une Page.",cancel:"Connexion annulée.",err:"Connexion Facebook impossible. Réessaie.",sel:"Publication choisie",chg:"Changer de publication",load:"Chargement…",need:"Connecte-toi avec Facebook pour choisir ta publication."},en:{btn:"Log in with Facebook",why:"You pick your Page and your post directly on Facebook. We never get your password: access is limited to advertising, and you can remove it any time in your Facebook settings.",t:"Pick your Page",tp:"Pick the post to promote",none:"No post found on this Page.",nopages:"No Page found on this Facebook account. You must be an admin of a Page.",cancel:"Login cancelled.",err:"Facebook login failed. Please try again.",sel:"Selected post",chg:"Change post",load:"Loading…",need:"Log in with Facebook to pick your post."}};
+const FT=k=>(FBU[lang][k]!==undefined?FBU[lang][k]:(FBU.fr[k]||k));
+const FBCFG={login:"non",cfg:""};
+let FBSEL=null,FBCONN=null;
+const fbOn=()=>FBCFG.login==="oui"||S.admin;
+function startFb(fid){
+  const st=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
+  try{sessionStorage.setItem("md_fb",JSON.stringify({st,fid}))}catch(e){return}
+  const q=new URLSearchParams({client_id:"1808760016882722",redirect_uri:SITE+"/",state:st,response_type:"code"});
+  if(FBCFG.cfg)q.set("config_id",FBCFG.cfg);else q.set("scope","pages_show_list,pages_read_engagement,pages_manage_ads,business_management");
+  location.href="https://www.facebook.com/v23.0/dialog/oauth?"+q.toString();
+}
+const fbPost=(p,b)=>fetch(SB_URL+"/functions/v1/fb/"+p,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify(b)}).then(r=>r.json());
+function fbMsg(h,sub){modal(`<h3>${esc(h)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:""}<div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`)}
+async function handleFbReturn(code,st,er){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem("md_fb")||"null");sessionStorage.removeItem("md_fb")}catch(e){}
+  try{history.replaceState(null,"",location.pathname+"#/pub")}catch(e){}
+  if(!saved||saved.st!==st)return;
+  if(er||!code)return fbMsg(FT("cancel"));
+  modal(`<h3>${esc(FT("load"))}</h3>`);
+  try{
+    const j=await fbPost("echange",{code,redirect_uri:SITE+"/"});
+    if(!j.connexion_id)throw new Error("x");
+    FBCONN=j;FBSEL=null;await loadPub();fbPickPage(saved.fid);
+  }catch(e){fbMsg(FT("err"))}
+}
+function fbPickPage(fid){
+  const pg=(FBCONN&&FBCONN.pages)||[];
+  if(!pg.length)return fbMsg(FT("nopages"));
+  modal(`<h3>${esc(FT("t"))}</h3>${pg.map(x=>`<button class="opt" type="button" data-fbpage="${esc(x.id)}"><b>${esc(x.name)}</b></button>`).join("")}`);
+  $("modal").querySelectorAll("[data-fbpage]").forEach(b=>b.onclick=()=>fbPickPost(fid,b.dataset.fbpage));
+}
+async function fbPickPost(fid,pageId){
+  modal(`<h3>${esc(FT("load"))}</h3>`);
+  let j={};try{j=await fbPost("posts",{connexion_id:FBCONN.connexion_id,page_id:pageId})}catch(e){}
+  const pg=(FBCONN.pages||[]).find(x=>x.id===pageId)||{};
+  const list=j.posts||[];
+  if(!list.length)return fbMsg(FT("none"));
+  modal(`<h3>${esc(FT("tp"))}</h3>${list.map((x,i)=>`<button class="opt" type="button" data-fbpost="${i}"><b>${esc(x.texte||"…")}</b><span>${esc(fdate(x.date))}</span></button>`).join("")}`);
+  $("modal").querySelectorAll("[data-fbpost]").forEach(b=>b.onclick=()=>{
+    const x=list[+b.dataset.fbpost];
+    FBSEL={connexion_id:FBCONN.connexion_id,page_id:pageId,page_name:pg.name||"",post_id:x.id,texte:x.texte,url:/^https:\/\/(www\.)?facebook\.com\//.test(x.url)?x.url:"https://www.facebook.com/"+x.id};
+    openPubForm(fid);
+  });
+}
 function openPubForm(fid){
   const f=(PUB&&PUB.forfaits.find(x=>x.id===fid));if(!f)return;
   const s=PUB.services.find(x=>x.id===f.service_id)||{};
   const em=S.user?esc(S.user.email):"";
+  const useFb=s.id==="fb_post"&&fbOn(),manual=!useFb||(S.admin&&!FBSEL);
+  const fbBox=!useFb?"":(FBSEL?`<div class="lockbox"><b>${esc(FT("sel"))}</b><p class="sub" style="margin:6px 0">${esc(FBSEL.page_name)} · ${esc(FBSEL.texte||"…")}</p><button class="lnk" type="button" data-fbstart="${esc(fid)}">${esc(FT("chg"))}</button></div>`:`<p class="sub">${esc(FT("why"))}</p><div class="row"><button class="btn" type="button" data-fbstart="${esc(fid)}">${esc(FT("btn"))}</button></div>`);
   modal(`<h3>${esc(P("fT"))}</h3><p class="sub">${esc(FN(s.nom))} · ${esc(FN(f.nom))} · <b style="color:#C2410C">${esc(fmtUsd(Number(f.prix_usd)))}</b> · ${f.duree_jours} ${esc(P("days"))}</p>
   <form id="pubf" data-fid="${esc(fid)}" novalidate>
-   <label for="p_lien">${esc(P("lien"))}</label><input id="p_lien" type="url" maxlength="500" placeholder="${esc(P("lienPh"))}" required>
+   ${fbBox}${manual?`<label for="p_lien">${esc(P("lien"))}</label><input id="p_lien" type="url" maxlength="500" placeholder="${esc(P("lienPh"))}" required>`:`<input id="p_lien" type="hidden" value="${esc(FBSEL?FBSEL.url:"")}">`}
    <label for="p_pays">${esc(P("pays"))}</label><input id="p_pays" type="text" maxlength="60" placeholder="${esc(P("paysPh"))}" required>
    <label for="p_aud">${esc(P("aud"))}</label><input id="p_aud" type="text" maxlength="300">
    <label for="p_obj">${esc(P("obj"))}</label><input id="p_obj" type="text" maxlength="200">
@@ -655,6 +703,9 @@ function openPubForm(fid){
 async function submitPub(e){
   e.preventDefault();
   const body={forfait_id:e.target.dataset.fid,lien:$("p_lien").value.trim(),pays:$("p_pays").value.trim(),audience:$("p_aud").value.trim(),objectif:$("p_obj").value.trim(),prenom:$("p_prenom").value.trim(),nom:$("p_nom").value.trim(),email:$("p_email").value.trim(),telephone:$("p_tel").value.trim(),accepte:$("p_ok").checked};
+  const hid=$("p_lien").type==="hidden";
+  if(hid&&!FBSEL)return setMsg(FT("need"),"bad");
+  if(hid&&FBSEL){body.connexion_id=FBSEL.connexion_id;body.page_id=FBSEL.page_id;body.post_id=FBSEL.post_id}
   if(body.prenom.length<2||body.nom.length<2)return setMsg(T("err_nom_invalide"),"bad");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email))return setMsg(T("err_email_invalide"),"bad");
   if(!/^\+?\d{8,15}$/.test(body.telephone.replace(/[\s.\-()]/g,"")))return setMsg(T("err_telephone_invalide"),"bad");
@@ -762,7 +813,8 @@ async function handlePubReturn(id){
 }
 
 async function handleReturn(){
-  let id="",pid="";try{const q=new URLSearchParams(location.search);id=q.get("commande")||"";pid=q.get("pub")||""}catch(e){}
+  let id="",pid="",fcode="",fst="",fer="";try{const q=new URLSearchParams(location.search);id=q.get("commande")||"";pid=q.get("pub")||"";fcode=q.get("code")||"";fst=q.get("state")||"";fer=q.get("error")||""}catch(e){}
+  if(fst&&(fcode||fer))return handleFbReturn(fcode,fst,fer);
   if(UUID.test(pid)){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}return handlePubReturn(pid)}
   if(!UUID.test(id))return;
   try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
@@ -806,7 +858,7 @@ function footHtml(){
 }
 async function loadSite(){
   if(!sb)return;
-  try{const r=await sb.from("reglages_site").select("cle,valeur").eq("cle","support_whatsapp");if(r.data&&r.data[0])S.support=r.data[0].valeur}catch(e){}
+  try{const r=await sb.from("reglages_site").select("cle,valeur").in("cle",["support_whatsapp","fb_login","fb_config_id"]);(r.data||[]).forEach(x=>{if(x.cle==="support_whatsapp")S.support=x.valeur;if(x.cle==="fb_login")FBCFG.login=x.valeur;if(x.cle==="fb_config_id")FBCFG.cfg=x.valeur})}catch(e){}
 }
 function openSupport(){
   modal(`<h3>${esc(AT("supT"))}</h3><p class="sub">${esc(AT("supD"))}</p><form id="sf" novalidate><label for="s_n">${esc(AT("supL"))}</label><input id="s_n" type="text" inputmode="tel" maxlength="30" value="${esc(S.support||"")}"><div class="row"><button class="btn" type="submit">${esc(T("save"))}</button></div><div class="msg" id="fmsg"></div></form>`);
@@ -893,6 +945,7 @@ function render(keep){
 document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
+  const fs=t.closest("[data-fbstart]");if(fs){e.preventDefault();startFb(fs.dataset.fbstart);return}
   const sp=t.closest("[data-sup]");if(sp){e.preventDefault();openSupport();return}
   const nf=t.closest("[data-newf]");if(nf){e.preventDefault();openFormEdit(null);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
