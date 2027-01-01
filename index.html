@@ -876,7 +876,7 @@ function waLink(n){const d=String(n||"").replace(/\D/g,"");return d.length>=10?"
 function footHtml(){
   const n=S.support||"",l=waLink(n);
   const sup=n?` · ${esc(AT("sup"))} ${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`:esc(n)}`:"";
-  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup}${S.admin?` · <a href="#" data-sup="1">⚙</a>`:""}`;
+  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup} · <a href="mailto:contact@motifs-digital.tech">contact@motifs-digital.tech</a>${S.admin?` · <a href="#" data-sup="1">⚙</a>`:""}`;
 }
 async function loadSite(){
   if(!sb)return;
