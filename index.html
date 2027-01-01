@@ -436,7 +436,7 @@ async function openAdm(id,msg,editV){
   <form id="af" novalidate><label for="v_t">${esc(AT("vTitle"))}</label><input id="v_t" type="text" maxlength="120" value="${esc(ev?(ev.titre||""):"")}">
   <label for="v_u">${esc(AT("vUrl"))}</label><input id="v_u" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." value="${esc(ev?ev.url:"")}">
   <div class="row"><button class="btn" id="asave" type="submit">${esc(AT(ev?"vSave":"vAdd"))}</button>${ev?`<button class="btn alt" id="acan" type="button">${esc(AT("vCancel"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>
-  ${it&&!it.n&&!it.html?`<hr class="sep"><label for="v_f">${esc(AT("vFile"))}</label><input id="v_f" type="file" accept="video/*"><div class="row"><button class="btn alt" id="vfsave" type="button">${esc(AT("vFileBtn"))}</button></div>`:""}
+  ${it&&!it.n&&!it.html?`<hr class="sep"><label for="v_f">${esc(AT("vFile"))}</label><input id="v_f" type="file" accept="video/*,.mp4,.mov,.m4v,.3gp,.3gpp,.webm,.mkv,.avi,.mpg,.mpeg"><div class="row"><button class="btn alt" id="vfsave" type="button">${esc(AT("vFileBtn"))}</button></div>`:""}
   ${it&&it.custom?`<hr class="sep"><div class="row"><button class="btn alt" id="aedf" type="button">${esc(AT("editF"))}</button></div>`:""}`);
   if(msg)setMsg(msg,"good");
   const again=m=>openAdm(id,m);
@@ -541,8 +541,8 @@ function openFormEdit(id){
   <label for="f_rf">${esc(AT("fRf"))}</label><textarea id="f_rf" maxlength="400" rows="3">${esc(m.fr)}</textarea>
   <label for="f_re">${esc(AT("fRe"))}</label><textarea id="f_re" maxlength="400" rows="3">${esc(it&&m.en!==m.fr?m.en:"")}</textarea>
   <label for="f_p">${esc(AT("fP"))}</label><input id="f_p" type="text" inputmode="decimal" maxlength="6" value="${esc(String(pr).replace(".",lang==="fr"?",":"."))}">
-  <label for="f_c">${esc(AT("fC"))}</label><input id="f_c" type="file" accept="image/*"><p class="sub" style="margin:4px 0 0">${esc(AT(it?"fCk":"fCn"))}</p>
-  <label for="f_vf">${esc(AT("vFile"))}</label><input id="f_vf" type="file" accept="video/*">
+  <label for="f_c">${esc(AT("fC"))}</label><input id="f_c" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif"><p class="sub" style="margin:4px 0 0">${esc(AT(it?"fCk":"fCn"))}</p>
+  <label for="f_vf">${esc(AT("vFile"))}</label><input id="f_vf" type="file" accept="video/*,.mp4,.mov,.m4v,.3gp,.3gpp,.webm,.mkv,.avi,.mpg,.mpeg">
   ${it?"":`<label for="f_v">${esc(AT("fV"))}</label><input id="f_v" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/...">`}
   <div class="row"><button class="btn" id="fsave" type="submit">${esc(AT(it?"vSave":"fCreate"))}</button>${it?`<button class="btn alt" id="fhide" type="button">${esc(AT(it.off?"show":"hide"))}</button>`:""}</div><div class="msg" id="fmsg"></div></form>`);
   $("ff").onsubmit=async e=>{
