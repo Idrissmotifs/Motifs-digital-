@@ -141,6 +141,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 .logo svg{transition:transform .3s}.logo:hover svg{transform:rotate(-6deg) scale(1.06)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .alert{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:12px;color:#991B1B;font-weight:700;font-size:14px;line-height:1.4}.alert i{flex:none;width:22px;height:22px;border-radius:50%;background:#B91C1C;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:22px;margin-top:2px}.bars{display:flex;align-items:flex-end;gap:2px;height:110px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.bars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-width:2px}.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:6px}.badge.ok{background:#DCFCE7;color:#166534}.badge.wa{background:#FFEDD5;color:#9A3412}.badge.no{background:#FEE2E2;color:#991B1B}.adt{margin:8px 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -243,7 +244,7 @@ function catalogHtml(){
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#0F766E">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}${S.admin?`<p><button class="btn" type="button" data-newf="1">${esc(AT("newF"))}</button></p>`:""}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}${S.admin?`<p><button class="btn" type="button" data-newf="1">${esc(AT("newF"))}</button> <a class="btn alt" href="#/admin">📊 ${esc(LT("adm"))}</a></p>`:""}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
@@ -257,7 +258,7 @@ function page(id){
   }else{
     h+=`${(it.n||it.html)?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
   }
-  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+`<div class="note">${esc(T("notice"))}</div>`;
+  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+(acc&&!S.admin?`<p class="sub"><button class="lnk" type="button" data-litige="${esc(id)}">${esc(LT("rep"))}</button></p>`:"")+`<div class="note">${esc(T("notice"))}</div>`;
 }
 function stepsHtml(d){
   const steps=(d.steps||[]).map((s,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(s.t[lang])}</h4><p>${esc(s.b[lang])}</p>${s.a?`<span class="act">${esc(s.a[lang])}</span>`:""}</div></li>`).join("");
@@ -376,6 +377,7 @@ function setMsg(t,cls){const m=$("fmsg");if(m){m.textContent=t||"";m.className="
 function titleOf(id){if(id==="pack")return T("packT");const it=ITEMS.find(i=>i.id===id);return it?it.t[lang]:id}
 
 function openOffer(id){
+  noter("achat_clic",id);
   if(id==="pack"||!S.prix[id]){openForm(id);return}
   modal(`<h3>${esc(T("offer"))}</h3><p class="sub">${esc(titleOf(id))}</p>
   <button class="opt" type="button" data-form="${id}"><b>${esc(T("optOne"))}</b><span>${esc(titleOf(id))}</span><em>${esc(priceTxt(id))}</em></button>
@@ -903,11 +905,86 @@ function downloadLogo(kind){
   img.onload=()=>{const c=document.createElement("canvas");c.width=(full?520:128)*sc;c.height=128*sc;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(b)saveBlob(b,full?"motifs-digital-logo.png":"motifs-digital-icone.png")},"image/png")};
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
+/* ===== Lot 1 : suivi des visites, espace admin, litiges ===== */
+const LUI={fr:{adm:"Espace admin",back:"← Retour",t_over:"Aperçu",t_sales:"Ventes et tentatives",t_disp:"Litiges",d7:"7 jours",d30:"30 jours",d90:"90 jours",
+ k_vis:"Visiteurs",k_pages:"Pages vues",k_clic:"Clics « Acheter »",k_try:"Tentatives d'achat",k_sales:"Ventes",k_ca:"Chiffre d'affaires",k_rate:"Ventes par visiteur",
+ perDay:"Visiteurs par jour",top:"Formations les plus vendues",noTop:"Aucune vente sur cette période.",since:"Les visites sont comptées à partir du 2 janvier 2027. Les ventes et tentatives viennent des commandes.",
+ all:"Tout",paid:"Ventes",tries:"Tentatives",st_paid:"Payé",st_try:"Non payé",noOrd:"Aucune commande.",load:"Chargement…",err:"Erreur, réessaie.",denied:"Accès réservé à l'admin.",
+ dOpen:"Ouvert",dWip:"En cours",dOk:"Résolu",dNo:"Rejeté",dNone:"Aucun litige pour le moment.",dResp:"Ta réponse (visible par le client)",dMail:"Écrire par e-mail",save:"Enregistrer",saved:"Enregistré",
+ rep:"Signaler un problème",repD:"Un souci avec un achat ? Explique-le, on te répond ici.",repP:"Formation concernée",repG:"Autre / général",repS:"Sujet",repM:"Explique le problème (10 caractères minimum)",repSend:"Envoyer",repOk:"Envoyé. Nous te répondons ici.",
+ repNeed:"Connecte-toi avec l'e-mail de ton achat.",repNoBuy:"Aucun achat trouvé pour cet e-mail.",repMany:"Tu as déjà 5 signalements en cours.",repText:"Sujet (3 caractères min.) et message (10 min.) requis.",mine:"Mes signalements",answer:"Réponse",login:"Se connecter"},
+en:{adm:"Admin area",back:"← Back",t_over:"Overview",t_sales:"Sales and attempts",t_disp:"Disputes",d7:"7 days",d30:"30 days",d90:"90 days",
+ k_vis:"Visitors",k_pages:"Page views",k_clic:"\"Buy\" clicks",k_try:"Purchase attempts",k_sales:"Sales",k_ca:"Revenue",k_rate:"Sales per visitor",
+ perDay:"Visitors per day",top:"Best-selling courses",noTop:"No sale in this period.",since:"Visits are counted from January 2, 2027. Sales and attempts come from orders.",
+ all:"All",paid:"Sales",tries:"Attempts",st_paid:"Paid",st_try:"Unpaid",noOrd:"No order.",load:"Loading…",err:"Error, please retry.",denied:"Admin only.",
+ dOpen:"Open",dWip:"In progress",dOk:"Resolved",dNo:"Rejected",dNone:"No dispute for now.",dResp:"Your reply (visible to the customer)",dMail:"Write by email",save:"Save",saved:"Saved",
+ rep:"Report a problem",repD:"An issue with a purchase? Explain it and we will reply here.",repP:"Course concerned",repG:"Other / general",repS:"Subject",repM:"Explain the problem (10 characters minimum)",repSend:"Send",repOk:"Sent. We will reply here.",
+ repNeed:"Sign in with the email used for your purchase.",repNoBuy:"No purchase found for this email.",repMany:"You already have 5 open reports.",repText:"Subject (3+ characters) and message (10+) required.",mine:"My reports",answer:"Reply",login:"Sign in"}};
+const LT=k=>(LUI[lang][k]!==undefined?LUI[lang][k]:(LUI.fr[k]||k));
+const fx=n=>Number(n||0).toLocaleString(lang==="fr"?"fr-FR":"en-US")+" FCFA";
+function sidv(){try{let s=sessionStorage.getItem("md_sid");if(!s){s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>(b%36).toString(36)).join("");sessionStorage.setItem("md_sid",s)}return s}catch(e){return "x"+Math.random().toString(36).slice(2,14)}}
+function noter(type,ref){try{if(sb&&!S.admin)sb.rpc("noter",{p_sid:sidv(),p_type:type,p_ref:ref||null}).then(()=>{},()=>{})}catch(e){}}
+function routeRef(){const h=location.hash;const m=h.match(/^#\/c\/([a-z0-9]+)/);if(m)return "c:"+m[1];if(h.startsWith("#/pub"))return "pub";if(h==="#/confidentialite")return "priv";if(h==="#/admin")return "admin";return "home"}
+let AD={tab:"over",days:30,flt:"all"};
+async function adminPage(el){
+  const back=`<button class="back" type="button" onclick="location.hash=''">${esc(LT("back"))}</button>`;
+  if(!S.admin){el.innerHTML=back+`<p class="sub">${esc(LT("denied"))}</p>`;return}
+  el.innerHTML=back+`<h2>📊 ${esc(LT("adm"))}</h2><div class="chips adt"><button type="button" data-at="over" class="${AD.tab==="over"?"on":""}">${esc(LT("t_over"))}</button><button type="button" data-at="sales" class="${AD.tab==="sales"?"on":""}">${esc(LT("t_sales"))}</button><button type="button" data-at="disp" class="${AD.tab==="disp"?"on":""}">${esc(LT("t_disp"))}</button></div><div id="adbox" class="sub">${esc(LT("load"))}</div>`;
+  el.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{AD.tab=b.dataset.at;adminPage(el)});
+  const box=$("adbox");
+  if(AD.tab==="disp"){
+    const r=await sb.from("litiges").select("*").order("cree_le",{ascending:false}).limit(100);
+    if(r.error){box.textContent=LT("err");return}
+    const L=r.data||[],stl={ouvert:"dOpen",en_cours:"dWip",resolu:"dOk",rejete:"dNo"};
+    box.innerHTML=L.length?L.map(x=>`<div class="lockbox" data-lid="${esc(x.id)}"><b>${esc(x.sujet)}</b><span class="badge ${x.statut==="resolu"?"ok":x.statut==="rejete"?"no":"wa"}">${esc(LT(stl[x.statut]))}</span>
+      <p class="sub">${esc(x.email)} · ${esc(x.produit_id?titleOf(x.produit_id):LT("repG"))} · ${esc(fdate(x.cree_le))}</p><p style="white-space:pre-wrap">${esc(x.message)}</p>
+      <select class="l_st">${Object.keys(stl).map(s=>`<option value="${s}"${s===x.statut?" selected":""}>${esc(LT(stl[s]))}</option>`).join("")}</select>
+      <textarea class="l_rep" rows="3" maxlength="2000" placeholder="${esc(LT("dResp"))}">${esc(x.reponse||"")}</textarea>
+      <div class="row"><button class="btn l_save" type="button">${esc(LT("save"))}</button><a class="btn alt" href="mailto:${esc(x.email)}?subject=${encodeURIComponent("Re: "+x.sujet)}">${esc(LT("dMail"))}</a><span class="msg"></span></div></div>`).join(""):`<p class="sub">${esc(LT("dNone"))}</p>`;
+    box.querySelectorAll(".l_save").forEach(b=>b.onclick=async()=>{const w=b.closest("[data-lid]"),m=w.querySelector(".msg");
+      const rr=await sb.rpc("admin_litige_maj",{p_id:w.dataset.lid,p_statut:w.querySelector(".l_st").value,p_reponse:w.querySelector(".l_rep").value.trim()});
+      m.textContent=rr.error?LT("err"):LT("saved")});
+    return;
+  }
+  const r=await sb.rpc("admin_stats",{p_jours:AD.days});
+  if(r.error||!r.data){box.textContent=LT("err");return}
+  const d=r.data;
+  const dayBtns=`<div class="chips adt">${[7,30,90].map(n=>`<button type="button" data-ad="${n}" class="${AD.days===n?"on":""}">${esc(LT("d"+n))}</button>`).join("")}</div>`;
+  if(AD.tab==="sales"){
+    const fl=`<div class="chips adt">${[["all","all"],["paid","paid"],["tries","tries"]].map(([k,l])=>`<button type="button" data-af="${k}" class="${AD.flt===k?"on":""}">${esc(LT(l))}</button>`).join("")}</div>`;
+    const rows=(d.commandes||[]).filter(c=>AD.flt==="all"||(AD.flt==="paid")===(c.statut==="paye"));
+    box.innerHTML=fl+(rows.length?rows.map(c=>`<div class="lockbox"><b>${esc(c.produit_id==="pack"?T("optAll"):titleOf(c.produit_id))}</b> · ${esc(fx(c.montant_xof))} <span class="badge ${c.statut==="paye"?"ok":"wa"}">${esc(LT(c.statut==="paye"?"st_paid":"st_try"))}</span>
+      <p class="sub">${esc(fdate(c.cree_le))} · ${esc(c.prenom||"")} ${esc(c.nom||"")} · ${esc(c.email||"")} · ${esc(c.telephone||"")}</p></div>`).join(""):`<p class="sub">${esc(LT("noOrd"))}</p>`);
+    box.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{AD.flt=b.dataset.af;adminPage(el)});
+    return;
+  }
+  const js=d.jours||[],mx=Math.max(1,...js.map(x=>x.v));
+  const rate=d.visiteurs>0?Math.round(d.ventes/d.visiteurs*1000)/10:null;
+  const kp=(l,v)=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
+  box.innerHTML=dayBtns+`<div class="kpis">${kp(LT("k_vis"),d.visiteurs)}${kp(LT("k_pages"),d.pages)}${kp(LT("k_clic"),d.achat_clics)}${kp(LT("k_try"),d.tentatives)}${kp(LT("k_sales"),d.ventes)}${kp(LT("k_ca"),fx(d.ca_xof))}${rate!==null?kp(LT("k_rate"),rate+" %"):""}${kp(LT("t_disp"),d.litiges_ouverts)}</div>
+    <h3>${esc(LT("perDay"))}</h3><div class="bars">${js.map(x=>`<i title="${esc(x.j)} : ${x.v}" style="height:${Math.max(3,Math.round(x.v/mx*100))}%"></i>`).join("")}</div>
+    <h3>${esc(LT("top"))}</h3>${(d.top||[]).length?(d.top||[]).map(x=>`<p class="sub"><b>${esc(x.produit_id==="pack"?T("optAll"):titleOf(x.produit_id))}</b> · ${x.n} · ${esc(fx(x.xof))}</p>`).join(""):`<p class="sub">${esc(LT("noTop"))}</p>`}<p class="sub">${esc(LT("since"))}</p>`;
+  box.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>{AD.days=+b.dataset.ad;adminPage(el)});
+}
+async function openLitige(pid){
+  if(!S.user){openLogin();return}
+  const opts=[`<option value="">${esc(LT("repG"))}</option>`].concat(ITEMS.filter(i=>i.id!=="pack"&&hasAcc(i.id)).map(i=>`<option value="${esc(i.id)}"${i.id===pid?" selected":""}>${esc(i.t[lang])}</option>`)).join("");
+  modal(`<h3>${esc(LT("rep"))}</h3><p class="sub">${esc(LT("repD"))}</p><form id="lf" novalidate><label for="l_p">${esc(LT("repP"))}</label><select id="l_p">${opts}</select><label for="l_s">${esc(LT("repS"))}</label><input id="l_s" type="text" maxlength="120"><label for="l_m">${esc(LT("repM"))}</label><textarea id="l_m" rows="4" maxlength="2000"></textarea><div class="row"><button class="btn" type="submit">${esc(LT("repSend"))}</button></div><div class="msg" id="fmsg"></div></form><div id="lmine"></div>`);
+  const mine=async()=>{const r=await sb.from("litiges").select("sujet,statut,reponse,cree_le").eq("email",S.user.email.toLowerCase()).order("cree_le",{ascending:false}).limit(10);const L=r.data||[];const stl={ouvert:"dOpen",en_cours:"dWip",resolu:"dOk",rejete:"dNo"};const b=$("lmine");if(b&&L.length)b.innerHTML=`<h3>${esc(LT("mine"))}</h3>`+L.map(x=>`<div class="lockbox"><b>${esc(x.sujet)}</b> <span class="badge ${x.statut==="resolu"?"ok":x.statut==="rejete"?"no":"wa"}">${esc(LT(stl[x.statut]))}</span>${x.reponse?`<p class="sub"><b>${esc(LT("answer"))} :</b> ${esc(x.reponse)}</p>`:""}</div>`).join("")};
+  mine();
+  $("lf").onsubmit=async e=>{
+    e.preventDefault();const s=$("l_s").value.trim(),m=$("l_m").value.trim();
+    if(s.length<3||m.length<10)return setMsg(LT("repText"),"bad");
+    const r=await sb.rpc("signaler_litige",{p_produit:$("l_p").value,p_sujet:s,p_message:m});
+    if(r.error){const x=r.error.message||"";return setMsg(/aucun_achat/.test(x)?LT("repNoBuy"):/trop/.test(x)?LT("repMany"):/connexion/.test(x)?LT("repNeed"):LT("err"),"bad")}
+    $("l_s").value="";$("l_m").value="";setMsg(LT("repOk"),"ok");mine();
+  };
+}
 function waLink(n){const d=String(n||"").replace(/\D/g,"");return d.length>=10?"https://wa.me/"+d:""}
 function footHtml(){
   const n=S.support||"",l=waLink(n);
   const sup=n?` · ${esc(AT("sup"))} ${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`:esc(n)}`:"";
-  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup} · <a href="mailto:contact@motifs-digital.tech">contact@motifs-digital.tech</a>${S.admin?` · <a href="#" data-sup="1">⚙</a>`:""}`;
+  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup} · <a href="mailto:contact@motifs-digital.tech">contact@motifs-digital.tech</a>${S.user&&!S.admin?` · <a href="#" data-litige="">${esc(LT("rep"))}</a>`:""}${S.admin?` · <a href="#/admin">📊</a> · <a href="#" data-sup="1">⚙</a>`:""}`;
 }
 async function loadSite(){
   if(!sb)return;
@@ -989,6 +1066,7 @@ function render(keep){
   $("me").textContent=S.user?"👤 "+S.user.email:T("login");
   const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
   if(pubRoute()){$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
+  if(location.hash==="#/admin"){adminPage($("app"));$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
   if(location.hash==="#/confidentialite"){$("app").innerHTML=privHtml();$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
   $("app").innerHTML=m?page(m[1]):home();
   if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
@@ -999,6 +1077,7 @@ document.addEventListener("click",e=>{
   const t=e.target;if(!t.closest)return;
   const a=t.closest("[data-adm]");if(a){e.preventDefault();e.stopPropagation();openAdm(a.dataset.adm);return}
   const fs=t.closest("[data-fbstart]");if(fs){e.preventDefault();startFb(fs.dataset.fbstart);return}
+  const lt=t.closest("[data-litige]");if(lt){e.preventDefault();openLitige(lt.dataset.litige);return}
   const sp=t.closest("[data-sup]");if(sp){e.preventDefault();openSupport();return}
   const nf=t.closest("[data-newf]");if(nf){e.preventDefault();openFormEdit(null);return}
   const b=t.closest("[data-buy]");if(b){e.preventDefault();openOffer(b.dataset.buy);return}
@@ -1012,10 +1091,12 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="q"){Q=e.target.value.trim();const c=$("cat");if(c)c.innerHTML=catalogHtml()}});
 window.addEventListener("hashchange",render);
+window.addEventListener("hashchange",()=>noter("visite",routeRef()));
 (async()=>{
   render();
   await Promise.all([loadPrices(),loadAccount(),loadCustom(),loadSite()]);
   render();
+  noter("visite",routeRef());
   if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
   handleReturn();
   setupApp();
