@@ -148,6 +148,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 .rt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.rt b{color:var(--ink)}.rt em{font-style:normal}.rt-slot{margin:0}.card .rt-slot{display:block;margin:2px 0 4px}
 .ratebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0}.ratebox h3{margin:0 0 8px;font-size:17px}.ratebox textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;margin:8px 0}
 .pick{display:flex;gap:4px}.pk{background:none;border:0;padding:4px;cursor:pointer;line-height:0;border-radius:8px}.pk svg{width:34px;height:34px;fill:#D5DAE1;transition:fill .15s,transform .15s}.pk.on svg{fill:#E8A317}.pk:hover svg{transform:scale(1.1)}
+.sugg{margin:28px 0 8px}.sugg h2{margin-bottom:2px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -264,7 +265,7 @@ function page(id){
   }else{
     h+=`${(it.n||it.html)?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
   }
-  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+(acc&&!S.admin&&S.user?rateBoxHtml(id,LT("rate"))+`<p class="sub"><button class="lnk" type="button" data-litige="${esc(id)}">${ic("flag")} ${esc(LT("rep"))}</button></p>`:"")+`<div class="note">${esc(T("notice"))}</div>`;
+  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+(acc&&!S.admin&&S.user?rateBoxHtml(id,LT("rate")):"")+(acc?suggHtml(id):"")+(acc&&!S.admin&&S.user?`<p class="sub"><button class="lnk" type="button" data-litige="${esc(id)}">${ic("flag")} ${esc(LT("rep"))}</button></p>`:"")+`<div class="note">${esc(T("notice"))}</div>`;
 }
 function stepsHtml(d){
   const steps=(d.steps||[]).map((s,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(s.t[lang])}</h4><p>${esc(s.b[lang])}</p>${s.a?`<span class="act">${esc(s.a[lang])}</span>`:""}</div></li>`).join("");
@@ -918,14 +919,14 @@ const LUI={fr:{adm:"Espace admin",back:"← Retour",t_over:"Aperçu",t_sales:"Ve
  all:"Tout",paid:"Ventes",tries:"Tentatives",st_paid:"Payé",st_try:"Non payé",noOrd:"Aucune commande.",load:"Chargement…",err:"Erreur, réessaie.",denied:"Accès réservé à l'admin.",
  dOpen:"Ouvert",dWip:"En cours",dOk:"Résolu",dNo:"Rejeté",dNone:"Aucun litige pour le moment.",dResp:"Ta réponse (visible par le client)",dMail:"Écrire par e-mail",save:"Enregistrer",saved:"Enregistré",
  rep:"Signaler un problème",repD:"Un souci avec un achat ? Explique-le, on te répond ici.",repP:"Formation concernée",repG:"Autre / général",repS:"Sujet",repM:"Explique le problème (10 caractères minimum)",repSend:"Envoyer",repOk:"Envoyé. Nous te répondons ici.",
- repNeed:"Connecte-toi avec l'e-mail de ton achat.",repNoBuy:"Aucun achat trouvé pour cet e-mail.",repMany:"Tu as déjà 5 signalements en cours.",repText:"Sujet (3 caractères min.) et message (10 min.) requis.",mine:"Mes signalements",answer:"Réponse",login:"Se connecter",rate:"Note cette formation",rateSite:"Ton avis sur Motifs Digital",rateC:"Un commentaire (facultatif)",rateSend:"Envoyer ma note",rateUpd:"Modifier ma note",rateThanks:"Merci, ta note est enregistrée.",rateNeed:"Choisis une note de 1 à 5.",rateNoAcc:"Réservé aux clients de cette formation.",siteN:"note du site",t_avis:"Avis",avisNone:"Aucun avis pour le moment."},
+ repNeed:"Connecte-toi avec l'e-mail de ton achat.",repNoBuy:"Aucun achat trouvé pour cet e-mail.",repMany:"Tu as déjà 5 signalements en cours.",repText:"Sujet (3 caractères min.) et message (10 min.) requis.",mine:"Mes signalements",answer:"Réponse",login:"Se connecter",rate:"Note cette formation",rateSite:"Ton avis sur Motifs Digital",rateC:"Un commentaire (facultatif)",rateSend:"Envoyer ma note",rateUpd:"Modifier ma note",rateThanks:"Merci, ta note est enregistrée.",rateNeed:"Choisis une note de 1 à 5.",rateNoAcc:"Réservé aux clients de cette formation.",siteN:"note du site",t_avis:"Avis",avisNone:"Aucun avis pour le moment.",sugg:"Pour aller plus loin",suggD:"D'autres formations qui peuvent t'intéresser."},
 en:{adm:"Admin area",back:"← Back",t_over:"Overview",t_sales:"Sales and attempts",t_disp:"Disputes",d7:"7 days",d30:"30 days",d90:"90 days",
  k_vis:"Visitors",k_pages:"Page views",k_clic:"\"Buy\" clicks",k_try:"Purchase attempts",k_sales:"Sales",k_ca:"Revenue",k_rate:"Sales per visitor",
  perDay:"Visitors per day",top:"Best-selling courses",noTop:"No sale in this period.",since:"Visits are counted from January 2, 2027. Sales and attempts come from orders.",
  all:"All",paid:"Sales",tries:"Attempts",st_paid:"Paid",st_try:"Unpaid",noOrd:"No order.",load:"Loading…",err:"Error, please retry.",denied:"Admin only.",
  dOpen:"Open",dWip:"In progress",dOk:"Resolved",dNo:"Rejected",dNone:"No dispute for now.",dResp:"Your reply (visible to the customer)",dMail:"Write by email",save:"Save",saved:"Saved",
  rep:"Report a problem",repD:"An issue with a purchase? Explain it and we will reply here.",repP:"Course concerned",repG:"Other / general",repS:"Subject",repM:"Explain the problem (10 characters minimum)",repSend:"Send",repOk:"Sent. We will reply here.",
- repNeed:"Sign in with the email used for your purchase.",repNoBuy:"No purchase found for this email.",repMany:"You already have 5 open reports.",repText:"Subject (3+ characters) and message (10+) required.",mine:"My reports",answer:"Reply",login:"Sign in",rate:"Rate this course",rateSite:"Your opinion on Motifs Digital",rateC:"A comment (optional)",rateSend:"Send my rating",rateUpd:"Update my rating",rateThanks:"Thank you, your rating is saved.",rateNeed:"Pick a rating from 1 to 5.",rateNoAcc:"Reserved for customers of this course.",siteN:"site rating",t_avis:"Reviews",avisNone:"No review yet."}};
+ repNeed:"Sign in with the email used for your purchase.",repNoBuy:"No purchase found for this email.",repMany:"You already have 5 open reports.",repText:"Subject (3+ characters) and message (10+) required.",mine:"My reports",answer:"Reply",login:"Sign in",rate:"Rate this course",rateSite:"Your opinion on Motifs Digital",rateC:"A comment (optional)",rateSend:"Send my rating",rateUpd:"Update my rating",rateThanks:"Thank you, your rating is saved.",rateNeed:"Pick a rating from 1 to 5.",rateNoAcc:"Reserved for customers of this course.",siteN:"site rating",t_avis:"Reviews",avisNone:"No review yet.",sugg:"Go further",suggD:"Other courses you may like."}};
 const LT=k=>(LUI[lang][k]!==undefined?LUI[lang][k]:(LUI.fr[k]||k));
 const fx=n=>Number(n||0).toLocaleString(lang==="fr"?"fr-FR":"en-US")+" FCFA";
 function sidv(){try{let s=sessionStorage.getItem("md_sid");if(!s){s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>(b%36).toString(36)).join("");sessionStorage.setItem("md_sid",s)}return s}catch(e){return "x"+Math.random().toString(36).slice(2,14)}}
@@ -1024,6 +1025,14 @@ async function initRates(){
     };
   }
 }
+function suggestions(id){
+  const cur=ITEMS.find(i=>i.id===id);if(!cur)return [];
+  return ITEMS.filter(i=>i.id!==id&&i.id!=="pack"&&!i.off).map(i=>{
+    const n=NOTES[i.id];
+    return {i,sc:(i.cat===cur.cat?3:0)+(hasAcc(i.id)?0:1)+(n&&n.n>0?n.m/5:0)}
+  }).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.i);
+}
+function suggHtml(id){const l=suggestions(id);return l.length?`<section class="sugg"><h2>${esc(LT("sugg"))}</h2><p class="cd">${esc(LT("suggD"))}</p><div class="grid">${l.map(card).join("")}</div></section>`:""}
 function waLink(n){const d=String(n||"").replace(/\D/g,"");return d.length>=10?"https://wa.me/"+d:""}
 function footHtml(){
   const n=S.support||"",l=waLink(n);
