@@ -140,6 +140,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 #modal>*{animation:fade .2s both}#modal>*>*{animation:pop .25s both}
 .logo svg{transition:transform .3s}.logo:hover svg{transform:rotate(-6deg) scale(1.06)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.alert{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:12px;color:#991B1B;font-weight:700;font-size:14px;line-height:1.4}.alert i{flex:none;width:22px;height:22px;border-radius:50%;background:#B91C1C;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -337,7 +338,7 @@ async function loadContent(it){
       const box=$("cnt");if(!box||!here())return;
       if(r.error||!r.data)throw new Error("dl");
       box.className="";box.innerHTML=`<div class="note">${esc(T("htmlnote"))}</div><iframe class="tool" title="${esc(it.t[lang])}" sandbox="allow-scripts allow-same-origin allow-modals allow-popups"></iframe>`;
-      box.querySelector("iframe").srcdoc=r.data.html;
+      box.querySelector("iframe").srcdoc="<script>window.__LANG=\""+lang+"\"<\/script>"+r.data.html;
     }catch(e){const box=$("cnt");if(box){box.className="note";box.textContent=T("loadErr")}}
     try{
       const vs=await sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le");
@@ -683,7 +684,7 @@ async function pubOffers(el){
   const d=await loadPub();await loadBoost();
   const sv=d.services.filter(s=>s.actif);
   el.innerHTML=`<button class="back" type="button" onclick="location.hash=''">${esc(P("back"))}</button><h2>${esc(P("pt"))}</h2><img class="banner" src="${SB_URL}/storage/v1/object/public/covers/boost_facebook.jpg?v=1" alt=""><p class="sub" style="margin:2px 0 10px;font-weight:600">${esc(P("meta"))}</p><p class="cd">${esc(P("pd"))}</p>`+
-   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${BOOST.open?d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join(""):`<p class="sub" style="font-weight:600">${esc(P("soon"))}</p>`}</div>`).join(""); 
+   sv.map(s=>`<div class="lockbox"><b>${esc(FN(s.nom))}</b><p class="sub" style="margin:6px 0 12px">${esc(FN(s.description))}</p>${BOOST.open?d.forfaits.filter(f=>f.service_id===s.id&&f.actif).map(f=>`<button class="opt" type="button" data-pub="${esc(f.id)}"><b>${esc(FN(f.nom))} · ${esc(fmtUsd(Number(f.prix_usd)))}</b><span>${f.duree_jours} ${esc(P("days"))}</span></button>`).join(""):`<div class="alert" role="alert"><i>!</i><span>${esc(P("soon"))}</span></div>`}</div>`).join(""); 
 }
 /* ---------- connexion Facebook (chemin 2) ---------- */
 const FBU={fr:{btn:"Se connecter avec Facebook",why:"Tu choisis ta Page et ta publication directement sur Facebook. Nous n'avons jamais ton mot de passe : l'accès se limite à la publicité, et tu peux le retirer quand tu veux dans tes paramètres Facebook.",t:"Choisis ta Page",tp:"Choisis la publication à promouvoir",none:"Aucune publication trouvée sur cette Page.",nopages:"Aucune Page trouvée sur ce compte Facebook. Il faut être administrateur d'une Page.",cancel:"Connexion annulée.",err:"Connexion Facebook impossible. Réessaie.",sel:"Publication choisie",chg:"Changer de publication",load:"Chargement…",need:"Connecte-toi avec Facebook pour choisir ta publication."},en:{btn:"Log in with Facebook",why:"You pick your Page and your post directly on Facebook. We never get your password: access is limited to advertising, and you can remove it any time in your Facebook settings.",t:"Pick your Page",tp:"Pick the post to promote",none:"No post found on this Page.",nopages:"No Page found on this Facebook account. You must be an admin of a Page.",cancel:"Login cancelled.",err:"Facebook login failed. Please try again.",sel:"Selected post",chg:"Change post",load:"Loading…",need:"Log in with Facebook to pick your post."}};
