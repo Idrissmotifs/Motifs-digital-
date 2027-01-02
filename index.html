@@ -149,6 +149,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 .ratebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0}.ratebox h3{margin:0 0 8px;font-size:17px}.ratebox textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;margin:8px 0}
 .pick{display:flex;gap:4px}.pk{background:none;border:0;padding:4px;cursor:pointer;line-height:0;border-radius:8px}.pk svg{width:34px;height:34px;fill:#D5DAE1;transition:fill .15s,transform .15s}.pk.on svg{fill:#E8A317}.pk:hover svg{transform:scale(1.1)}
 .sugg{margin:28px 0 8px}.sugg h2{margin-bottom:2px}
+.ex{margin:10px 0 0}.ex p{white-space:pre-wrap;margin:6px 0 10px;font-size:15px}.steps .ex .k{font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -302,11 +303,11 @@ function fbCover(it){
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 function imgFb(el){const it=ITEMS.find(i=>i.id===el.dataset.id);el.onerror=null;if(it)el.src=fbCover(it)}
-const LS={fr:{real:"Ce que vous allez réaliser",avant:"Avant de commencer",steps:"Étapes pas à pas",verif:"Vérifier le résultat",pb:"Problèmes courants"},en:{real:"What you will create",avant:"Before you start",steps:"Step by step",verif:"Check the result",pb:"Common problems"}};
+const LS={fr:{real:"Ce que vous allez réaliser",avant:"Avant de commencer",steps:"Étapes pas à pas",verif:"Vérifier le résultat",pb:"Problèmes courants",ex:"Exemple à copier"},en:{real:"What you will create",avant:"Before you start",steps:"Step by step",verif:"Check the result",pb:"Common problems",ex:"Example to copy"}};
 function lessonHtml(d){
   const c=d&&(d[lang]||d.fr);if(!c)return "";
   const ul=a=>`<div class="tips"><ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
-  const st=(c.steps||[]).map((x,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(x.t)}</h4><p>${esc(x.b)}</p></div></li>`).join("");
+  const st=(c.steps||[]).map((x,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(x.t)}</h4><p>${esc(x.b)}</p>${x.ex?`<div class="pr ex"><div class="k">${esc(LS[lang]?LS[lang].ex:LS.fr.ex)}</div><p>${esc(x.ex)}</p><button type="button" data-ex="${i}">${esc(T("copy"))}</button></div>`:""}</div></li>`).join("");
   const L=LS[lang]||LS.fr;
   return `<h2>${esc(L.real)}</h2><p class="res">${esc(c.real||"")}</p><h2>${esc(L.avant)}</h2>${ul(c.avant)}<h2>${esc(L.steps)}</h2><ol class="steps">${st}</ol><h2>${esc(L.verif)}</h2>${ul(c.verif)}<h2>${esc(L.pb)}</h2>${ul(c.pb)}`;
 }
@@ -333,7 +334,7 @@ async function loadContent(it){
     try{
       const [vs,ct]=await Promise.all([sb.from("videos").select("titre,url").eq("produit_id",id).order("ordre").order("modifie_le"),sb.from("formations_contenu").select("contenu").eq("produit_id",id).maybeSingle()]);
       const box=$("cnt"),d=$("det");if(!here())return;
-      if(box){if(ct.data&&ct.data.contenu){box.className="";box.innerHTML=lessonHtml(ct.data.contenu)}else box.remove()}
+      if(box){if(ct.data&&ct.data.contenu){box.className="";box.innerHTML=lessonHtml(ct.data.contenu);{const cc=ct.data.contenu[lang]||ct.data.contenu.fr||{};box.querySelectorAll("button[data-ex]").forEach(b=>b.onclick=()=>copyPrompt(b,(cc.steps[+b.dataset.ex]||{}).ex||""))}}else box.remove()}
       loadPreview(it,here);
       const h=vs.data?videosHtml(vs.data):"";
       if(d)d.innerHTML=h;
