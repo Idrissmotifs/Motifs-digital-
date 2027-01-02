@@ -142,6 +142,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .alert{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:12px;color:#991B1B;font-weight:700;font-size:14px;line-height:1.4}.alert i{flex:none;width:22px;height:22px;border-radius:50%;background:#B91C1C;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:22px;margin-top:2px}.bars{display:flex;align-items:flex-end;gap:2px;height:110px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.bars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-width:2px}.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:6px}.badge.ok{background:#DCFCE7;color:#166534}.badge.wa{background:#FFEDD5;color:#9A3412}.badge.no{background:#FEE2E2;color:#991B1B}.adt{margin:8px 0}
+.ic{width:1.1em;height:1.1em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.srch{padding-left:44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6678' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px 50%;background-size:20px}
+.stars{position:relative;display:inline-block;height:16px;width:80px;vertical-align:middle;line-height:0}.stars svg{width:16px;height:16px;flex:none}.stars .sb,.stars .sf{display:flex;position:absolute;left:0;top:0;white-space:nowrap}.stars .sf{overflow:hidden}.stars .sb svg{fill:#D5DAE1}.stars .sf svg{fill:#E8A317}
+.rt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.rt b{color:var(--ink)}.rt em{font-style:normal}.rt-slot{margin:0}.card .rt-slot{display:block;margin:2px 0 4px}
+.ratebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0}.ratebox h3{margin:0 0 8px;font-size:17px}.ratebox textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;margin:8px 0}
+.pick{display:flex;gap:4px}.pk{background:none;border:0;padding:4px;cursor:pointer;line-height:0;border-radius:8px}.pk svg{width:34px;height:34px;fill:#D5DAE1;transition:fill .15s,transform .15s}.pk.on svg{fill:#E8A317}.pk:hover svg{transform:scale(1.1)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -217,10 +223,10 @@ function hk(id){const h=S.hook[id];return h&&(h[lang]||h.fr)||null}
 function hl(txt,k){let o=esc(txt);String(k||"").split("|").filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");o=o.replace(new RegExp("("+e+")","i"),'<b class="hl">$1</b>')});return o}
 function card(it){
   const acc=hasAcc(it.id);const H=hk(it.id);
-  const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">🔒 ${esc(T("locked"))}</span>`;
+  const badge=acc?`<span class="tagx ok">${esc(T("unlocked"))}</span>`:`<span class="tagx no">${ic("lock")} ${esc(T("locked"))}</span>`;
   const price=(!acc&&S.prix[it.id])?`<div class="prow"><div class="price">${esc(priceTxt(it.id))}</div><button class="btn sm" type="button" data-buy="${it.id}">${esc(T("offer"))}</button></div>`:"";
   const adm=S.admin?`<button class="dots" type="button" data-adm="${it.id}" aria-label="Admin">⋯</button>`:"";
-  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="${cv(it)}" alt="" data-id="${it.id}" onerror="imgFb(this)">${adm}</div><div class="b">${badge}<h3>${it.off?"🚫 ":""}${esc(it.t[lang])}</h3><p>${esc((it.res||it.sub)[lang])}</p>${price}</div></a>`;
+  return `<a class="card" href="#/c/${it.id}"><div class="im"><img loading="lazy" src="${cv(it)}" alt="" data-id="${it.id}" onerror="imgFb(this)">${adm}</div><div class="b">${badge}<h3>${it.off?ic("off")+" ":""}${esc(it.t[lang])}</h3><span class="rt-slot" data-rt="${it.id}">${ratingChip(it.id)}</span><p>${esc((it.res||it.sub)[lang])}</p>${price}</div></a>`;
 }
 let Q="";
 const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -244,21 +250,21 @@ function catalogHtml(){
 function home(){
   const chips=[`<button type="button" class="${filter==="all"?"on":""}" data-f="all">${esc(T("all"))}</button>`].concat(CATS.map(c=>`<button type="button" class="${filter===c.id?"on":""}" data-f="${c.id}">${esc(c.t[lang])}</button>`)).join("");
   const pack=(!hasAcc("pack")&&S.prix.pack)?`<div class="pack"><div><b>${esc(T("packT"))}</b>${hk("pack")?`<p class="hook">${hl(hk("pack").t,hk("pack").k)}</p><p>${esc(hk("pack").d)}</p>`:`<p>${esc(T("packD"))}</p>`}<p><b style="color:#0F766E">${esc(priceTxt("pack"))}</b></p></div><button class="btn" type="button" data-buy="pack">${esc(T("offer"))}</button></div>`:"";
-  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="🔎 ${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}${S.admin?`<p><button class="btn" type="button" data-newf="1">${esc(AT("newF"))}</button> <a class="btn alt" href="#/admin">📊 ${esc(LT("adm"))}</a></p>`:""}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>`;
+  return `<section class="hero"><h1>${esc(T("hero"))}</h1><p class="rt-slot" data-rt="site">${NOTES.site&&NOTES.site.n>0?`<span class="rt">${starsFrac(NOTES.site.m)}<b>${esc(fmtNote(NOTES.site.m))}</b><em>(${NOTES.site.n}) · ${esc(LT("siteN"))}</em></span>`:""}</p><p style="margin:10px 0 0">${installBtn()}</p></section><input id="q" class="srch" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="${esc(P("search"))}" aria-label="${esc(P("search"))}" value="${esc(Q)}">${pack}${adBanner()}${S.admin?`<p><button class="btn" type="button" data-newf="1">${esc(AT("newF"))}</button> <a class="btn alt" href="#/admin">${ic("chart")} ${esc(LT("adm"))}</a></p>`:""}<div class="chips">${chips}</div><div id="cat">${catalogHtml()}</div><div class="note">${esc(T("notice"))}</div>${S.user&&!S.admin&&S.acces.size?rateBoxHtml("site",LT("rateSite")):""}`;
 }
 function page(id){
   const it=ITEMS.find(i=>i.id===id);
   if(!it)return home();
   const acc=hasAcc(id);const H=hk(id);
   const adm=S.admin?`<button class="dots" type="button" data-adm="${id}" aria-label="Admin">⋯</button>`:"";
-  let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1>`;
+  let h=`<button class="back" type="button" onclick="location.hash='#/'">${esc(T("back"))}</button><h1 class="lt"><span>${esc(it.t[lang])}</span>${adm}</h1><p class="rt-slot" data-rt="${id}">${ratingChip(id)}</p>`;
   if(!acc){
     const items=it.lk?it.lk[lang].concat([T("lk_mail")]):it.n?[T("lk_prompts").replace("{n}",it.n),T("lk_copy"),T("lk_mail")]:[T("lk_steps"),T("lk_mail")];
     h+=`<img class="banner" src="${cv(it)}" alt="" data-id="${it.id}" onerror="imgFb(this)">${it.res?`<p class="res">${esc(it.res[lang])}</p>`:""}<div class="lockbox">${H?`<b class="hook">${hl(H.t,H.k)}</b><p class="sub" style="margin:6px 0 4px">${esc(H.d)}</p><p class="sub">${esc(H.s)}</p>`:`<b>${esc(it.sub[lang])}</b>`}<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${S.prix[id]?`<div class="price">${esc(priceTxt(id))}</div>`:""}<button class="btn" type="button" data-buy="${id}">${esc(T("offer"))}</button><div class="row"><button class="lnk" type="button" data-login="1">${esc(T("already"))}</button></div></div>`;
   }else{
     h+=`${(it.n||it.html)?"":'<div id="vid"></div>'}<div id="det" class="det"></div><div id="cnt" class="sk">${esc(T("loading"))}</div>`;
   }
-  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+(acc&&!S.admin?`<p class="sub"><button class="lnk" type="button" data-litige="${esc(id)}">${esc(LT("rep"))}</button></p>`:"")+`<div class="note">${esc(T("notice"))}</div>`;
+  return h+(acc?'<ul class="offl" id="offl" hidden></ul>':"")+(acc&&!S.admin&&S.user?rateBoxHtml(id,LT("rate"))+`<p class="sub"><button class="lnk" type="button" data-litige="${esc(id)}">${ic("flag")} ${esc(LT("rep"))}</button></p>`:"")+`<div class="note">${esc(T("notice"))}</div>`;
 }
 function stepsHtml(d){
   const steps=(d.steps||[]).map((s,i)=>`<li><div class="n">${i+1}</div><div><h4>${esc(s.t[lang])}</h4><p>${esc(s.b[lang])}</p>${s.a?`<span class="act">${esc(s.a[lang])}</span>`:""}</div></li>`).join("");
@@ -440,7 +446,7 @@ function openAccount(){
 }
 /* ---------- admin : formations et videos ---------- */
 const AUI={fr:{
-newF:"➕ Ajouter une formation",priv:"Confidentialité",sup:"Support WhatsApp :",supT:"Numéro de support",supD:"Ce numéro s'affiche en bas du site. Pour un lien WhatsApp cliquable, écris-le avec l'indicatif du pays (ex. +226 56 86 43 99).",supL:"Numéro WhatsApp",supBad:"Numéro invalide.",full:"Formation complète ici",free:"Accéder au tutoriel gratuit",vFile:"Vidéo depuis ta galerie (le site garde 1 min 30)",vFileBtn:"Remplacer la vidéo",vPrep:"Préparation de la vidéo… garde cet écran ouvert.",vErr:"Vidéo impossible à préparer. Essaie une autre vidéo.",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
+newF:"+ Ajouter une formation",priv:"Confidentialité",sup:"Support WhatsApp :",supT:"Numéro de support",supD:"Ce numéro s'affiche en bas du site. Pour un lien WhatsApp cliquable, écris-le avec l'indicatif du pays (ex. +226 56 86 43 99).",supL:"Numéro WhatsApp",supBad:"Numéro invalide.",full:"Formation complète ici",free:"Accéder au tutoriel gratuit",vFile:"Vidéo depuis ta galerie (le site garde 1 min 30)",vFileBtn:"Remplacer la vidéo",vPrep:"Préparation de la vidéo… garde cet écran ouvert.",vErr:"Vidéo impossible à préparer. Essaie une autre vidéo.",vid:"Vidéo",vids:"Vidéos",noVid:"Les vidéos arrivent bientôt.",
 mgT:"Vidéos de la formation",mgD:"Ajoute plusieurs vidéos et choisis leur ordre. Seuls les clients qui ont payé (et toi) les voient.",
 vTitle:"Titre de la vidéo (facultatif)",vUrl:"Lien de la vidéo (https)",vAdd:"Ajouter la vidéo",vSave:"Enregistrer la vidéo",vCancel:"Annuler",
 vNone:"Aucune vidéo pour l'instant.",sure:"Supprimer cette vidéo ?",
@@ -448,7 +454,7 @@ editF:"Modifier la formation",newT:"Nouvelle formation",
 fTf:"Titre (français)",fTe:"Titre (anglais, facultatif)",fRf:"Résumé (français)",fRe:"Résumé (anglais, facultatif)",fP:"Prix en dollars",fC:"Image de couverture",fCk:"Laisse vide pour garder l'image actuelle.",fCn:"Format conseillé : 16/9. L'image est affichée en entier.",fV:"Première vidéo : lien (facultatif)",fCreate:"Créer la formation",
 fNeed:"Titre, résumé et image sont obligatoires.",fPrice:"Prix invalide (entre 0,5 et 100).",fImg:"Image illisible ou trop lourde.",hide:"Masquer la formation",show:"Réafficher la formation"
 },en:{
-newF:"➕ Add a course",priv:"Privacy",sup:"WhatsApp support:",supT:"Support number",supD:"This number appears at the bottom of the site. For a clickable WhatsApp link, write it with the country code (e.g. +226 56 86 43 99).",supL:"WhatsApp number",supBad:"Invalid number.",full:"Full course here",free:"Access the free tutorial",vFile:"Video from your gallery (the site keeps 1 min 30)",vFileBtn:"Replace the video",vPrep:"Preparing the video… keep this screen open.",vErr:"Could not prepare the video. Try another one.",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
+newF:"+ Add a course",priv:"Privacy",sup:"WhatsApp support:",supT:"Support number",supD:"This number appears at the bottom of the site. For a clickable WhatsApp link, write it with the country code (e.g. +226 56 86 43 99).",supL:"WhatsApp number",supBad:"Invalid number.",full:"Full course here",free:"Access the free tutorial",vFile:"Video from your gallery (the site keeps 1 min 30)",vFileBtn:"Replace the video",vPrep:"Preparing the video… keep this screen open.",vErr:"Could not prepare the video. Try another one.",vid:"Video",vids:"Videos",noVid:"Videos are coming soon.",
 mgT:"Course videos",mgD:"Add several videos and choose their order. Only customers who paid (and you) can see them.",
 vTitle:"Video title (optional)",vUrl:"Video link (https)",vAdd:"Add the video",vSave:"Save the video",vCancel:"Cancel",
 vNone:"No video yet.",sure:"Delete this video?",
@@ -463,7 +469,7 @@ async function openAdm(id,msg,editV){
   let vs=[];
   try{const r=await sb.from("videos").select("id,titre,url,ordre").eq("produit_id",id).order("ordre").order("modifie_le");vs=r.data||[]}catch(e){}
   const ev=editV?vs.find(v=>v.id===editV):null;
-  const rows=vs.map((v,i)=>`<li class="vrow"><span class="vn">${i+1}</span><span class="vl">${esc(v.titre||v.url.replace(/^https:\/\/(www\.)?/,""))}</span><span class="vb"><button type="button" data-vup="${v.id}" aria-label="↑"${i?"":" disabled"}>↑</button><button type="button" data-vdn="${v.id}" aria-label="↓"${i<vs.length-1?"":" disabled"}>↓</button><button type="button" data-ved="${v.id}" aria-label="✎">✎</button><button type="button" data-vrm="${v.id}" aria-label="✕">✕</button></span></li>`).join("");
+  const rows=vs.map((v,i)=>`<li class="vrow"><span class="vn">${i+1}</span><span class="vl">${esc(v.titre||v.url.replace(/^https:\/\/(www\.)?/,""))}</span><span class="vb"><button type="button" data-vup="${v.id}" aria-label="↑"${i?"":" disabled"}>↑</button><button type="button" data-vdn="${v.id}" aria-label="↓"${i<vs.length-1?"":" disabled"}>↓</button><button type="button" data-ved="${v.id}" aria-label="Edit">${ic("edit")}</button><button type="button" data-vrm="${v.id}" aria-label="✕">✕</button></span></li>`).join("");
   modal(`<h3>${esc(AT("mgT"))}</h3><p class="sub">${esc(titleOf(id))}</p><p class="sub">${esc(AT("mgD"))}</p>
   ${vs.length?`<ul class="vlist">${rows}</ul>`:`<p class="sub">${esc(AT("vNone"))}</p>`}
   <form id="af" novalidate><label for="v_t">${esc(AT("vTitle"))}</label><input id="v_t" type="text" maxlength="120" value="${esc(ev?(ev.titre||""):"")}">
@@ -858,7 +864,7 @@ async function handlePubReturn(id){
     let j={};
     try{const r=await fetch(SB_URL+"/functions/v1/paiement/pub/verifier",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({commande_id:id})});j=await r.json()}catch(e){}
     if(j.statut&&j.statut!=="attente_paiement"&&j.statut!=="paiement_echoue"){
-      modal(`<h3>✅ ${esc(P("paidT"))}</h3><p class="sub">${esc(P("paidD"))}</p><div class="row"><a class="btn" href="#/pub/suivi/${esc(id)}" data-close="1">${esc(P("track"))}</a></div>`);
+      modal(`<h3>${ic("ok")} ${esc(P("paidT"))}</h3><p class="sub">${esc(P("paidD"))}</p><div class="row"><a class="btn" href="#/pub/suivi/${esc(id)}" data-close="1">${esc(P("track"))}</a></div>`);
       return;
     }
     if(j.statut==="paiement_echoue"){modal(`<h3>${esc(T("failed"))}</h3><p class="sub">${esc(T("failedD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);return}
@@ -881,7 +887,7 @@ async function handleReturn(){
       let sent=false;
       if(!S.user||String(S.user.email).toLowerCase()!==String(j.email).toLowerCase())sent=await sendLink(j.email,true);
       await loadAccount();render();
-      modal(`<h3>✅ ${esc(T("paid"))}</h3><p class="sub">${esc(sent?T("paidMail").replace("{e}",j.email):T("paidOk"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
+      modal(`<h3>${ic("ok")} ${esc(T("paid"))}</h3><p class="sub">${esc(sent?T("paidMail").replace("{e}",j.email):T("paidOk"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
       return;
     }
     if(j.statut==="echoue"){modal(`<h3>${esc(T("failed"))}</h3><p class="sub">${esc(T("failedD"))}</p><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);return}
@@ -912,14 +918,14 @@ const LUI={fr:{adm:"Espace admin",back:"← Retour",t_over:"Aperçu",t_sales:"Ve
  all:"Tout",paid:"Ventes",tries:"Tentatives",st_paid:"Payé",st_try:"Non payé",noOrd:"Aucune commande.",load:"Chargement…",err:"Erreur, réessaie.",denied:"Accès réservé à l'admin.",
  dOpen:"Ouvert",dWip:"En cours",dOk:"Résolu",dNo:"Rejeté",dNone:"Aucun litige pour le moment.",dResp:"Ta réponse (visible par le client)",dMail:"Écrire par e-mail",save:"Enregistrer",saved:"Enregistré",
  rep:"Signaler un problème",repD:"Un souci avec un achat ? Explique-le, on te répond ici.",repP:"Formation concernée",repG:"Autre / général",repS:"Sujet",repM:"Explique le problème (10 caractères minimum)",repSend:"Envoyer",repOk:"Envoyé. Nous te répondons ici.",
- repNeed:"Connecte-toi avec l'e-mail de ton achat.",repNoBuy:"Aucun achat trouvé pour cet e-mail.",repMany:"Tu as déjà 5 signalements en cours.",repText:"Sujet (3 caractères min.) et message (10 min.) requis.",mine:"Mes signalements",answer:"Réponse",login:"Se connecter"},
+ repNeed:"Connecte-toi avec l'e-mail de ton achat.",repNoBuy:"Aucun achat trouvé pour cet e-mail.",repMany:"Tu as déjà 5 signalements en cours.",repText:"Sujet (3 caractères min.) et message (10 min.) requis.",mine:"Mes signalements",answer:"Réponse",login:"Se connecter",rate:"Note cette formation",rateSite:"Ton avis sur Motifs Digital",rateC:"Un commentaire (facultatif)",rateSend:"Envoyer ma note",rateUpd:"Modifier ma note",rateThanks:"Merci, ta note est enregistrée.",rateNeed:"Choisis une note de 1 à 5.",rateNoAcc:"Réservé aux clients de cette formation.",siteN:"note du site",t_avis:"Avis",avisNone:"Aucun avis pour le moment."},
 en:{adm:"Admin area",back:"← Back",t_over:"Overview",t_sales:"Sales and attempts",t_disp:"Disputes",d7:"7 days",d30:"30 days",d90:"90 days",
  k_vis:"Visitors",k_pages:"Page views",k_clic:"\"Buy\" clicks",k_try:"Purchase attempts",k_sales:"Sales",k_ca:"Revenue",k_rate:"Sales per visitor",
  perDay:"Visitors per day",top:"Best-selling courses",noTop:"No sale in this period.",since:"Visits are counted from January 2, 2027. Sales and attempts come from orders.",
  all:"All",paid:"Sales",tries:"Attempts",st_paid:"Paid",st_try:"Unpaid",noOrd:"No order.",load:"Loading…",err:"Error, please retry.",denied:"Admin only.",
  dOpen:"Open",dWip:"In progress",dOk:"Resolved",dNo:"Rejected",dNone:"No dispute for now.",dResp:"Your reply (visible to the customer)",dMail:"Write by email",save:"Save",saved:"Saved",
  rep:"Report a problem",repD:"An issue with a purchase? Explain it and we will reply here.",repP:"Course concerned",repG:"Other / general",repS:"Subject",repM:"Explain the problem (10 characters minimum)",repSend:"Send",repOk:"Sent. We will reply here.",
- repNeed:"Sign in with the email used for your purchase.",repNoBuy:"No purchase found for this email.",repMany:"You already have 5 open reports.",repText:"Subject (3+ characters) and message (10+) required.",mine:"My reports",answer:"Reply",login:"Sign in"}};
+ repNeed:"Sign in with the email used for your purchase.",repNoBuy:"No purchase found for this email.",repMany:"You already have 5 open reports.",repText:"Subject (3+ characters) and message (10+) required.",mine:"My reports",answer:"Reply",login:"Sign in",rate:"Rate this course",rateSite:"Your opinion on Motifs Digital",rateC:"A comment (optional)",rateSend:"Send my rating",rateUpd:"Update my rating",rateThanks:"Thank you, your rating is saved.",rateNeed:"Pick a rating from 1 to 5.",rateNoAcc:"Reserved for customers of this course.",siteN:"site rating",t_avis:"Reviews",avisNone:"No review yet."}};
 const LT=k=>(LUI[lang][k]!==undefined?LUI[lang][k]:(LUI.fr[k]||k));
 const fx=n=>Number(n||0).toLocaleString(lang==="fr"?"fr-FR":"en-US")+" FCFA";
 function sidv(){try{let s=sessionStorage.getItem("md_sid");if(!s){s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>(b%36).toString(36)).join("");sessionStorage.setItem("md_sid",s)}return s}catch(e){return "x"+Math.random().toString(36).slice(2,14)}}
@@ -929,9 +935,17 @@ let AD={tab:"over",days:30,flt:"all"};
 async function adminPage(el){
   const back=`<button class="back" type="button" onclick="location.hash=''">${esc(LT("back"))}</button>`;
   if(!S.admin){el.innerHTML=back+`<p class="sub">${esc(LT("denied"))}</p>`;return}
-  el.innerHTML=back+`<h2>📊 ${esc(LT("adm"))}</h2><div class="chips adt"><button type="button" data-at="over" class="${AD.tab==="over"?"on":""}">${esc(LT("t_over"))}</button><button type="button" data-at="sales" class="${AD.tab==="sales"?"on":""}">${esc(LT("t_sales"))}</button><button type="button" data-at="disp" class="${AD.tab==="disp"?"on":""}">${esc(LT("t_disp"))}</button></div><div id="adbox" class="sub">${esc(LT("load"))}</div>`;
+  el.innerHTML=back+`<h2>${ic("chart")} ${esc(LT("adm"))}</h2><div class="chips adt"><button type="button" data-at="over" class="${AD.tab==="over"?"on":""}">${esc(LT("t_over"))}</button><button type="button" data-at="sales" class="${AD.tab==="sales"?"on":""}">${esc(LT("t_sales"))}</button><button type="button" data-at="disp" class="${AD.tab==="disp"?"on":""}">${esc(LT("t_disp"))}</button><button type="button" data-at="avis" class="${AD.tab==="avis"?"on":""}">${esc(LT("t_avis"))}</button></div><div id="adbox" class="sub">${esc(LT("load"))}</div>`;
   el.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{AD.tab=b.dataset.at;adminPage(el)});
   const box=$("adbox");
+  if(AD.tab==="avis"){
+    const r=await sb.from("avis").select("*").order("cree_le",{ascending:false}).limit(100);
+    if(r.error){box.textContent=LT("err");return}
+    await loadNotes();
+    const sm=Object.entries(NOTES).map(([k,v])=>`<p class="sub"><b>${esc(k==="site"?LT("siteN"):titleOf(k))}</b> · ${starsFrac(v.m)} ${esc(fmtNote(v.m))} (${v.n})</p>`).join("");
+    box.innerHTML=sm+((r.data||[]).length?(r.data||[]).map(x=>`<div class="lockbox"><b>${esc(x.cible==="site"?LT("siteN"):titleOf(x.cible))}</b> ${starsFrac(x.note)}<p class="sub">${esc(x.email)} · ${esc(fdate(x.cree_le))}</p>${x.commentaire?`<p style="white-space:pre-wrap">${esc(x.commentaire)}</p>`:""}</div>`).join(""):`<p class="sub">${esc(LT("avisNone"))}</p>`);
+    return;
+  }
   if(AD.tab==="disp"){
     const r=await sb.from("litiges").select("*").order("cree_le",{ascending:false}).limit(100);
     if(r.error){box.textContent=LT("err");return}
@@ -980,11 +994,41 @@ async function openLitige(pid){
     $("l_s").value="";$("l_m").value="";setMsg(LT("repOk"),"ok");mine();
   };
 }
+/* ===== Lot 2 : icones dessinees, notes ===== */
+const IP={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',off:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||""}</svg>`;
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const starsFrac=v=>`<span class="stars" role="img" aria-label="${esc(String(v))}/5"><span class="sb">${STAR.repeat(5)}</span><span class="sf" style="width:${Math.max(0,Math.min(100,v/5*100))}%">${STAR.repeat(5)}</span></span>`;
+const fmtNote=v=>Number(v).toFixed(1).replace(".",lang==="fr"?",":".");
+let NOTES={};
+async function loadNotes(){if(!sb)return;try{const r=await sb.rpc("notes_resume");if(r.data&&typeof r.data==="object")NOTES=r.data}catch(e){}}
+function ratingChip(id){const n=NOTES[id];return n&&n.n>0?`<span class="rt">${starsFrac(n.m)}<b>${esc(fmtNote(n.m))}</b><em>(${n.n})</em></span>`:""}
+function rateBoxHtml(cible,title){return `<section class="ratebox" data-rate="${esc(cible)}"><h3>${esc(title)}</h3><div class="rbody"></div></section>`}
+async function initRates(){
+  const boxes=document.querySelectorAll("[data-rate]");
+  for(const bx of boxes){
+    const cible=bx.dataset.rate,body=bx.querySelector(".rbody");let mine=null;
+    try{const r=await sb.from("avis").select("note,commentaire").eq("cible",cible).eq("email",S.user.email.toLowerCase()).maybeSingle();mine=r.data||null}catch(e){}
+    let val=mine?mine.note:0;
+    const paint=()=>{body.querySelectorAll(".pk").forEach(b=>b.classList.toggle("on",+b.dataset.v<=val))};
+    body.innerHTML=`<div class="pick" role="radiogroup">${[1,2,3,4,5].map(v=>`<button type="button" class="pk" data-v="${v}" role="radio" aria-label="${v}/5">${STAR}</button>`).join("")}</div><textarea rows="2" maxlength="500" placeholder="${esc(LT("rateC"))}">${esc(mine&&mine.commentaire||"")}</textarea><div class="row"><button class="btn sm" type="button" data-go="1">${esc(LT(mine?"rateUpd":"rateSend"))}</button><span class="msg"></span></div>`;
+    paint();
+    body.querySelectorAll(".pk").forEach(b=>b.onclick=()=>{val=+b.dataset.v;paint()});
+    body.querySelector("[data-go]").onclick=async()=>{
+      const m=body.querySelector(".msg");
+      if(!(val>=1))return m.textContent=LT("rateNeed");
+      const r=await sb.rpc("noter_avis",{p_cible:cible,p_note:val,p_comm:body.querySelector("textarea").value.trim()});
+      if(r.error){m.textContent=/reserve/.test(r.error.message||"")?LT("rateNoAcc"):LT("err");return}
+      m.textContent=LT("rateThanks");await loadNotes();
+      document.querySelectorAll(".rt-slot").forEach(s=>{s.innerHTML=ratingChip(s.dataset.rt)});
+    };
+  }
+}
 function waLink(n){const d=String(n||"").replace(/\D/g,"");return d.length>=10?"https://wa.me/"+d:""}
 function footHtml(){
   const n=S.support||"",l=waLink(n);
   const sup=n?` · ${esc(AT("sup"))} ${l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`:esc(n)}`:"";
-  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup} · <a href="mailto:contact@motifs-digital.tech">contact@motifs-digital.tech</a>${S.user&&!S.admin?` · <a href="#" data-litige="">${esc(LT("rep"))}</a>`:""}${S.admin?` · <a href="#/admin">📊</a> · <a href="#" data-sup="1">⚙</a>`:""}`;
+  return `© Motifs Digital · <a href="#/confidentialite">${esc(AT("priv"))}</a>${sup} · <a href="mailto:contact@motifs-digital.tech">contact@motifs-digital.tech</a>${S.user&&!S.admin?` · <a href="#" data-litige="">${ic("flag")} ${esc(LT("rep"))}</a>`:""}${S.admin?` · <a href="#/admin" aria-label="Admin">${ic("chart")}</a> · <a href="#" data-sup="1" aria-label="Settings">${ic("gear")}</a>`:""}`;
 }
 async function loadSite(){
   if(!sb)return;
@@ -1048,7 +1092,7 @@ function setupApp(){
 }
 function installBtn(){
   if(isStandalone())return "";
-  return `<button class="btn alt inst" type="button" data-install="1">📲 ${lang==="fr"?"Installer l'application":"Install the app"}</button>`;
+  return `<button class="btn alt inst" type="button" data-install="1">${ic("dl")} ${lang==="fr"?"Installer l'application":"Install the app"}</button>`;
 }
 async function doInstall(){
   if(DEFER){try{DEFER.prompt();await DEFER.userChoice}catch(e){}DEFER=null;render(true);return}
@@ -1056,14 +1100,14 @@ async function doInstall(){
   const fr=lang==="fr";
   const steps=ios?(fr?["Touche le bouton Partager (le carré avec la flèche) dans Safari.","Fais défiler et touche « Sur l'écran d'accueil ».","Touche « Ajouter »."]:["Tap the Share button (square with an arrow) in Safari.","Scroll and tap “Add to Home Screen”.","Tap “Add”."])
    :(fr?["Ouvre le site dans Chrome.","Touche le menu ⋮ en haut à droite.","Touche « Installer l'application » ou « Ajouter à l'écran d'accueil »."]:["Open the site in Chrome.","Tap the ⋮ menu at the top right.","Tap “Install app” or “Add to Home screen”."]);
-  modal(`<h3>📲 ${fr?"Installer l'application":"Install the app"}</h3><p class="sub">${fr?"Le site s'ouvrira en plein écran, avec son icône sur ton écran d'accueil.":"The site will open full screen, with its icon on your home screen."}</p><ol style="padding-left:20px;color:#374151">${steps.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
+  modal(`<h3>${ic("dl")} ${fr?"Installer l'application":"Install the app"}</h3><p class="sub">${fr?"Le site s'ouvrira en plein écran, avec son icône sur ton écran d'accueil.":"The site will open full screen, with its icon on your home screen."}</p><ol style="padding-left:20px;color:#374151">${steps.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol><div class="row"><button class="btn" type="button" data-close="1">OK</button></div>`);
 }
 
 /* ---------- affichage ---------- */
 function render(keep){
   document.documentElement.lang=lang;
   $("bfr").classList.toggle("on",lang==="fr");$("ben").classList.toggle("on",lang==="en");
-  $("me").textContent=S.user?"👤 "+S.user.email:T("login");
+  $("me").innerHTML=S.user?ic("user")+" "+esc(S.user.email):esc(T("login"));
   const m=location.hash.match(/^#\/c\/([a-z0-9]+)/);
   if(pubRoute()){$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
   if(location.hash==="#/admin"){adminPage($("app"));$("foot").innerHTML=footHtml();if(!keep)window.scrollTo(0,0);return}
@@ -1071,6 +1115,7 @@ function render(keep){
   $("app").innerHTML=m?page(m[1]):home();
   if(m){const it=ITEMS.find(i=>i.id===m[1]);if(it&&hasAcc(it.id))loadContent(it)}
   $("foot").innerHTML=footHtml();
+  if(S.user&&!S.admin)initRates();
   if(!keep)window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{
@@ -1094,7 +1139,7 @@ window.addEventListener("hashchange",render);
 window.addEventListener("hashchange",()=>noter("visite",routeRef()));
 (async()=>{
   render();
-  await Promise.all([loadPrices(),loadAccount(),loadCustom(),loadSite()]);
+  await Promise.all([loadPrices(),loadAccount(),loadCustom(),loadSite(),loadNotes()]);
   render();
   noter("visite",routeRef());
   if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(async()=>{await loadAccount();render(true)},0)});
